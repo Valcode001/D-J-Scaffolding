@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="72" height="72.0002" viewBox="0 0 72 72.0002" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="more">
+<circle id="Ellipse 44" cx="36" cy="36" r="36" fill="url(#paint0_radial_0_25)"/>
+<path id="Vector" d="M33.4071 24.0978L45.8193 25.3844C46.535 25.4299 47.1713 25.7799 47.6558 26.3493C48.1404 26.9188 48.3784 27.5964 48.3142 28.3167L47.6192 40.8009C47.5365 42.2818 46.2667 43.3622 44.7917 43.2068C43.3168 43.0513 42.1918 41.7292 42.2745 40.2484L42.6225 34.2654L28.4196 46.3501C27.3069 47.2969 25.6139 47.1239 24.6282 45.9654C23.6424 44.8069 23.7428 43.108 24.8489 42.1668L39.0518 30.082L33.0903 29.4676C31.6153 29.3121 30.4903 27.99 30.5731 26.5092C30.6624 25.0228 31.9256 23.9479 33.4071 24.0978Z" fill="white"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_25" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(35.9952 35.9952) rotate(89.9924) scale(36.0048 87.3217)">
+<stop stop-color="#727272"/>
+<stop offset="1"/>
+</radialGradient>
+</defs>
+</svg>
