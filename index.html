@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter:wght@400;500;600;700;800&family=Istok+Web:wght@700&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2026-11-07.3">
+  <link rel="stylesheet" href="css/styles.css?v=2026-11-11.1">
   <link rel="preload" as="image" media="(max-width: 63.99em)" href="assets/images/dj/hero-mobile.jpg" fetchpriority="high">
   <link rel="preload" as="image" media="(min-width: 64em)" imagesrcset="assets/images/dj/hero-1600.jpg 1600w, assets/images/dj/hero-2880.jpg 2880w" imagesizes="100vw" fetchpriority="high">
 </head>
@@ -51,7 +51,10 @@
            switcher (end of the page) cycles them; js/hero.js runs them. Once
            one is chosen, delete the other two sections, the switcher, and
            their blocks in css/styles.css and js/hero.js. -->
-      <div id="home" class="heroes">
+      <!-- data-layout: how the sketch sits below 64em. Four layouts are under
+           review (stack, scrim, viewfinder, rail); the "Mobile layout" button
+           cycles them. Once one is chosen, keep only its CSS. -->
+      <div id="home" class="heroes" data-layout="stack">
 
         <!-- Concept 1 · Erection Sequence: a scaffold drawing goes up lift by lift over the site photo -->
         <section class="hero hero--erect" data-hero="erect" data-hero-name="Erection Sequence" aria-labelledby="erect-title">
@@ -63,7 +66,6 @@
               </picture>
             </div>
             <div class="erect__grid" data-depth></div>
-            <svg class="erect__frame" data-depth viewBox="-130 0 690 600" preserveAspectRatio="xMaxYMax meet" focusable="false"></svg>
           </div>
 
           <div class="hero__content" data-depth>
@@ -80,7 +82,11 @@
             </div>
           </div>
 
-          <p class="erect__readout" aria-hidden="true"><span>Lift <b data-erect-lift>6</b>/6</span><span><b data-erect-height>12.0</b> m</span></p>
+          <div class="hero__sketch erect__sketch" aria-hidden="true">
+            <svg class="erect__frame" data-depth viewBox="-130 0 690 600" preserveAspectRatio="xMaxYMax meet" focusable="false"></svg>
+            <p class="erect__readout"><span>Lift <b data-erect-lift>6</b>/6</span><span><b data-erect-height>12.0</b> m</span></p>
+            <p class="sketch-hint"><span>Tap to rebuild</span> <span>Drag to shift</span></p>
+          </div>
         </section>
 
         <!-- Concept 2 · The Climb: the view rises up a real job as you scroll -->
@@ -94,25 +100,7 @@
                     <img src="assets/images/dj/hero-1600.jpg" srcset="assets/images/dj/hero-1600.jpg 1600w, assets/images/dj/hero-2880.jpg 2880w" sizes="100vw" alt="" width="2880" height="1234">
                   </picture>
                 </div>
-                <div class="climb__mid"></div>
-                <div class="climb__near">
-                  <span class="climb__standard"></span>
-                  <span class="climb__ledger"></span>
-                  <span class="climb__ledger"></span>
-                  <span class="climb__ledger"></span>
-                </div>
               </div>
-
-              <div class="climb__gauge" aria-hidden="true">
-                <div class="climb__ruler">
-                  <span style="--at: 0.3333">10</span>
-                  <span style="--at: 0.6667">20</span>
-                  <span style="--at: 1">30</span>
-                </div>
-                <div class="climb__marker"><span><b data-climb-height>0.0</b> m</span></div>
-              </div>
-
-              <p class="climb__hint" aria-hidden="true">Scroll to climb</p>
 
               <div class="hero__content">
                 <p class="hero__eyebrow"><span>Bristol</span><span>Family-run since 1980</span></p>
@@ -125,6 +113,25 @@
                   <a class="ghost-pill ghost-pill--primary" href="#quote">Get a Quote <svg class="ghost-pill__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
                   <a class="ghost-pill" href="#products">View Products <svg class="ghost-pill__icon ghost-pill__icon--down" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4v11M5.5 11 10 15.5 14.5 11"/></svg></a>
                 </div>
+              </div>
+
+              <div class="hero__sketch climb__scene" aria-hidden="true">
+                <div class="climb__mid"></div>
+                <div class="climb__near">
+                  <span class="climb__standard"></span>
+                  <span class="climb__ledger"></span>
+                  <span class="climb__ledger"></span>
+                  <span class="climb__ledger"></span>
+                </div>
+                <div class="climb__gauge">
+                  <div class="climb__ruler">
+                    <span style="--at: 0.3333">10</span>
+                    <span style="--at: 0.6667">20</span>
+                    <span style="--at: 1">30</span>
+                  </div>
+                  <div class="climb__marker"><span><b data-climb-height>0.0</b> m</span></div>
+                </div>
+                <p class="climb__hint">Scroll to climb</p>
               </div>
 
               <ol class="climb__stages" aria-label="How a scaffold goes up">
@@ -141,7 +148,6 @@
         <section class="hero hero--signal" data-hero="signal" data-hero-name="Steel &amp; Signal" aria-labelledby="signal-title" hidden>
           <div class="hero__bg" aria-hidden="true">
             <div class="signal__grid"></div>
-            <canvas class="signal__lattice"></canvas>
           </div>
 
           <div class="hero__content">
@@ -155,6 +161,11 @@
               <a class="ghost-pill ghost-pill--primary" href="#quote">Get a Quote <svg class="ghost-pill__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
               <a class="ghost-pill" href="#products">View Products <svg class="ghost-pill__icon ghost-pill__icon--down" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4v11M5.5 11 10 15.5 14.5 11"/></svg></a>
             </div>
+          </div>
+
+          <div class="hero__sketch signal__sketch" aria-hidden="true">
+            <canvas class="signal__lattice"></canvas>
+            <p class="sketch-hint"><span>Drag to turn</span></p>
           </div>
 
           <div class="signal__tape">
@@ -1236,19 +1247,30 @@
 
   </div>
 
-  <!-- Hero concept switcher: a review tool, shown by js/hero.js. Remove it
-       (and js/hero.js's switcher block) once a hero is chosen. -->
-  <button class="hero-switch" type="button" hidden>
-    <span class="hero-switch__text">
-      <span class="hero-switch__label">Hero concept <span class="hero-switch__count">1/3</span></span>
-      <span class="hero-switch__name">Erection Sequence</span>
-    </span>
-    <span class="hero-switch__icon" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M15.5 8A6 6 0 0 0 4.6 6.6M4.5 12a6 6 0 0 0 10.9 1.4M15.5 3.5V8H11M4.5 16.5V12H9"/></svg></span>
-    <span class="sr-only">: show the next concept</span>
-  </button>
+  <!-- Review tools, shown by js/hero.js: the hero concept switcher, and the
+       mobile layout switcher (only below 64em, where those layouts apply).
+       Remove the dock (and js/hero.js's switcher block) once both are chosen. -->
+  <div class="review-dock">
+    <button class="hero-switch hero-switch--layout" type="button" data-switch="layout" hidden>
+      <span class="hero-switch__text">
+        <span class="hero-switch__label"><span class="hero-switch__long">Mobile </span>layout <span class="hero-switch__count">1/4</span></span>
+        <span class="hero-switch__name">A · Stack</span>
+      </span>
+      <span class="hero-switch__icon" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M15.5 8A6 6 0 0 0 4.6 6.6M4.5 12a6 6 0 0 0 10.9 1.4M15.5 3.5V8H11M4.5 16.5V12H9"/></svg></span>
+      <span class="sr-only">: show the next mobile layout</span>
+    </button>
+    <button class="hero-switch" type="button" data-switch="concept" hidden>
+      <span class="hero-switch__text">
+        <span class="hero-switch__label"><span class="hero-switch__long">Hero </span>concept <span class="hero-switch__count">1/3</span></span>
+        <span class="hero-switch__name">Erection Sequence</span>
+      </span>
+      <span class="hero-switch__icon" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M15.5 8A6 6 0 0 0 4.6 6.6M4.5 12a6 6 0 0 0 10.9 1.4M15.5 3.5V8H11M4.5 16.5V12H9"/></svg></span>
+      <span class="sr-only">: show the next concept</span>
+    </button>
+  </div>
   <p class="sr-only" id="hero-switch-status" role="status" aria-live="polite"></p>
 
-  <script src="js/main.js?v=2026-11-07.3" defer></script>
-  <script src="js/hero.js?v=2026-11-07.3" defer></script>
+  <script src="js/main.js?v=2026-11-11.1" defer></script>
+  <script src="js/hero.js?v=2026-11-11.1" defer></script>
 </body>
 </html>

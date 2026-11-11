@@ -379,6 +379,19 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   max-width: 40rem;
 }
 
+/* The sketch layer: each concept's drawing, climbing scaffold or lattice,
+   with its readout. On desktop it covers the frame between the photo and the
+   copy, and each concept places its sketch inside it. Below 64em the mobile
+   layout under review places the layer itself (see "Hero: below 64em"). */
+.hero__sketch {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.sketch-hint { display: none; }
+
 /* Small mono label; each item starts with a yellow square, like a coupler. */
 .hero__eyebrow {
   display: flex;
@@ -625,6 +638,12 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   }
 
   .hero--erect.is-playing .fade { animation: erect-fade 500ms var(--ease) var(--d, 0ms) backwards; }
+
+  /* Tap to rebuild (js/hero.js): dropping the animations for one frame
+     restarts them from the first lift. In layout A the drawing can start
+     below the fold, so it waits there, unbuilt, until scrolled into view. */
+  .erect__frame.is-reset * { animation: none !important; }
+  .erect__frame.is-waiting * { animation-play-state: paused !important; }
 }
 
 /* ---------- Hero 2 · The Climb ----------
@@ -1049,11 +1068,23 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 
 /* ---------- Hero: below 64em (1024px) ----------
    The header sits above the frame here, so the frame drops the header's
-   space and fills most of the screen beneath it. */
+   space and fills most of the screen beneath it.
+
+   How the sketch sits is under review: four layouts, set by data-layout on
+   .heroes (the "Mobile layout" switcher; ?layout=…):
+     stack       A · the copy on top, the sketch in its own space below
+     scrim       B · the sketch behind the copy, a dark panel under the copy
+     viewfinder  C · a cropped window above the copy that follows the build
+     rail        D · side by side, the sketch in a narrow strip on the right
+   In every layout the sketch stays visible and answers touch: drag across
+   it, and tap the Erection Sequence drawing to rebuild it (js/hero.js).
+   Once one is chosen, keep the shared rules and its own block, delete the
+   other three blocks, and fold its selectors back to plain ones. */
 @media (max-width: 63.99em) {
   :root { --hero-h: max(34rem, min(100 * var(--vu) - 5.5rem, 52rem)); }
 
   .hero { width: auto; margin: 0 var(--edge); }
+
   .hero--erect,
   .hero--signal,
   .climb__stage { border-radius: 20px; }
@@ -1061,38 +1092,249 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   .hero--erect,
   .hero--signal {
     justify-content: flex-start;
-    padding: var(--space-7) var(--space-5) var(--space-8);
+    padding: var(--space-6) var(--space-5);
   }
 
-  /* Erection Sequence: copy on top, the drawing rises behind its lower half. */
-  .erect__frame { right: -4%; width: 96%; opacity: 0.6; }
-  .erect__readout { top: auto; bottom: var(--space-5); right: var(--space-5); }
+  /* Fluid headline: 36px at 320, 40 at 390, 58 at 768, meeting the desktop
+     size at 1024 rather than sitting at a floor across every phone. */
+  .hero__title { font-size: clamp(2.25rem, min(1.27rem + 4.9vw, 10 * var(--vu)), 4.25rem); }
+
+  /* The sketch takes touch; vertical swipes still scroll the page. */
+  .hero__sketch {
+    pointer-events: auto;
+    touch-action: pan-y pinch-zoom;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .erect__sketch { cursor: pointer; }
+  .signal__sketch { cursor: grab; }
+  .climb__scene { pointer-events: none; } /* scrolling is The Climb's interaction */
+
+  /* What the sketch does when touched; fades once it has been. */
+  .sketch-hint {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    color: var(--c-on-dark-muted);
+    font: 500 0.6875rem / 1.2 var(--f-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    pointer-events: none;
+    transition: opacity 400ms var(--ease);
+  }
+  .sketch-hint::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c-cta); }
+  .sketch-hint span + span::before { content: "· "; }
+  .hero__sketch.is-touched .sketch-hint { opacity: 0; }
+
+  /* Erection Sequence: the drawing fills whatever box the layout gives it
+     (js/hero.js frames it per layout); a drag moves the layers further than
+     the cursor does on desktop. */
+  .hero--erect .hero__photo { --dx: -16px; }
+  .erect__grid { --dx: -30px; }
+  .erect__frame { inset: 0; width: 100%; height: 100%; --dx: 24px; --dy: 16px; }
+  .erect__readout { top: auto; right: 0; bottom: 0; }
   .hero--erect .hero__photo::after {
-    background: linear-gradient(180deg, rgb(11 11 11 / 0.92) 0%, rgb(11 11 11 / 0.78) 50%, rgb(11 11 11 / 0.5) 100%);
+    background: linear-gradient(180deg, rgb(11 11 11 / 0.92) 0%, rgb(11 11 11 / 0.8) 50%, rgb(11 11 11 / 0.55) 100%);
   }
 
-  /* The Climb: the stage fits under the header at load and pins in that
-     same place, so it never runs below the fold. */
-  .climb__track { height: calc(200 * var(--vu)); }
+  /* The Climb: the stage pins under the header. If its copy and scene need
+     more than the screen, it pins by its bottom edge instead, so the buttons
+     never sit below the fold while it climbs (--stage-h from js/hero.js). */
   .climb__stage {
-    top: calc(5.5rem - var(--edge));
-    height: calc(100 * var(--vu) - 5.5rem);
-    min-height: 32rem;
-    padding: var(--space-7) var(--space-5) var(--space-7) calc(var(--space-5) + 3.75rem);
+    justify-content: flex-start;
+    height: auto;
+    min-height: calc(100 * var(--vu) - 5.5rem);
+    padding: var(--space-6) var(--space-5);
   }
-  .climb__gauge { left: var(--space-5); top: var(--space-7); bottom: var(--space-7); width: 3rem; }
-  .climb__mid { width: 75%; opacity: 0.5; }
   .climb__stages { display: none; }
-  .climb__hint { top: var(--space-5); right: calc(7% + 3.5rem); }
+  .climb__photo::after { background: linear-gradient(180deg, rgb(11 11 11 / 0.84), rgb(11 11 11 / 0.66)); }
 
-  /* Steel & Signal: the lattice turns above the type; the copy clears the tape. */
+  @media (prefers-reduced-motion: no-preference) {
+    .climb__track { height: max(200 * var(--vu), var(--stage-h, 0px) + 100 * var(--vu)); }
+    .climb__stage { top: min(5.5rem - var(--edge), 100 * var(--vu) - var(--edge) - var(--stage-h, 0px)); }
+  }
+
+  /* Steel & Signal: the copy clears the tape; the lattice fills its box. */
   .hero--signal {
     --tape-h: 2.75rem;
-    justify-content: flex-end;
     padding-bottom: calc(var(--tape-h) + var(--space-7) + var(--space-6));
   }
-  .signal__lattice { top: 0; right: -10%; width: 100%; height: 58%; opacity: 0.7; }
+  .signal__lattice { top: 0; right: 0; width: 100%; height: 100%; }
   .signal__track li { font-size: 1.125rem; }
+
+  /* A framed window for the sketch, shared by C, D and The Climb in A. */
+  [data-layout="viewfinder"] .hero__sketch,
+  [data-layout="rail"] .hero__sketch,
+  [data-layout="stack"] .climb__scene {
+    overflow: hidden;
+    border: 1px solid var(--hero-rule);
+    border-radius: 14px;
+    background: rgb(11 11 11 / 0.5);
+  }
+
+  /* The Climb inside a window: smaller lift tiles, the gauge on its left edge. */
+  :is([data-layout="stack"], [data-layout="viewfinder"], [data-layout="rail"]) .climb__mid {
+    --tile-h: 120px;
+    width: 100%;
+    background-size: calc(var(--tile-h) * 12 / 11) var(--tile-h);
+    opacity: 0.85;
+  }
+  :is([data-layout="stack"], [data-layout="viewfinder"], [data-layout="rail"]) .climb__gauge {
+    left: var(--space-3);
+    top: var(--space-4);
+    bottom: var(--space-4);
+    width: 3rem;
+  }
+  :is([data-layout="stack"], [data-layout="viewfinder"], [data-layout="rail"]) .climb__hint {
+    top: var(--space-3);
+    right: calc(7% + 2.75rem);
+  }
+
+  /* ---- A · Stack ----
+     The sketch gets its own space under the copy and fills the height left
+     over, never less than --sketch-min: the frame grows rather than let the
+     two overlap. */
+  [data-layout="stack"] { --sketch-min: clamp(12rem, 34 * var(--vu), 22rem); }
+
+  [data-layout="stack"] .hero__sketch {
+    position: relative;
+    inset: auto;
+    flex: 1 0 var(--sketch-min);
+    margin-top: var(--space-6);
+  }
+
+  [data-layout="stack"] .climb__scene { --sketch-min: clamp(10rem, 26 * var(--vu), 20rem); }
+
+  /* The readout heads the drawing; the hint sits under its ground line. */
+  [data-layout="stack"] .erect__frame { top: 2.5rem; height: calc(100% - 2.5rem - 1.75rem); }
+  [data-layout="stack"] .erect__readout { top: 0; bottom: auto; }
+  [data-layout="stack"] .sketch-hint { bottom: 0; left: 0; }
+  [data-layout="stack"] .signal__sketch .sketch-hint { top: 0; bottom: auto; }
+
+  /* ---- B · Background ----
+     The sketch fills the frame behind the copy, at full strength; a soft
+     dark panel under the copy keeps the words readable over it. */
+  [data-layout="scrim"] .hero__content::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -0.75rem -1rem;
+    border-radius: 16px;
+    background: rgb(11 11 11 / 0.66);
+    box-shadow: 0 0 2rem 1.25rem rgb(11 11 11 / 0.66);
+    pointer-events: none;
+  }
+
+  [data-layout="scrim"] .hero--erect { padding-bottom: 4.5rem; }
+  [data-layout="scrim"] .erect__frame { top: auto; left: -4%; bottom: 3.75rem; width: 108%; height: calc(86% - 3.75rem); --dy: 40px; }
+  [data-layout="scrim"] .erect__readout { right: var(--space-5); bottom: var(--space-5); }
+  [data-layout="scrim"] .sketch-hint { left: var(--space-5); bottom: calc(var(--space-5) + 0.625rem); }
+
+  [data-layout="scrim"] .hero--signal { justify-content: flex-end; }
+  [data-layout="scrim"] .signal__sketch .sketch-hint { top: var(--space-5); bottom: auto; }
+
+  [data-layout="scrim"] .climb__stage {
+    justify-content: flex-end;
+    padding: var(--space-7) var(--space-5) var(--space-7) calc(var(--space-5) + 3.75rem);
+  }
+  [data-layout="scrim"] .climb__gauge { left: var(--space-5); top: var(--space-7); bottom: var(--space-7); width: 3rem; }
+  [data-layout="scrim"] .climb__mid { width: 75%; opacity: 0.6; }
+  [data-layout="scrim"] .climb__hint { top: var(--space-5); right: calc(7% + 3.5rem); }
+
+  /* ---- C · Viewfinder ----
+     A framed window above the copy shows a close crop: on Erection Sequence
+     it follows each lift as it goes up, then widens to the whole elevation;
+     the lattice turns zoomed in (js/hero.js). */
+  [data-layout="viewfinder"] .hero__sketch {
+    position: relative;
+    inset: auto;
+    order: -1;
+    flex: none;
+    height: clamp(10rem, 30 * var(--vu), 19rem);
+    margin-bottom: var(--space-5);
+  }
+
+  /* Corner marks, like a camera viewfinder. */
+  [data-layout="viewfinder"] .hero__sketch::after {
+    --mark: linear-gradient(var(--c-cta), var(--c-cta));
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: var(--space-2);
+    background:
+      var(--mark) top left / 14px 2px, var(--mark) top left / 2px 14px,
+      var(--mark) top right / 14px 2px, var(--mark) top right / 2px 14px,
+      var(--mark) bottom left / 14px 2px, var(--mark) bottom left / 2px 14px,
+      var(--mark) bottom right / 14px 2px, var(--mark) bottom right / 2px 14px;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  [data-layout="viewfinder"] .hero--erect .hero__photo::after { background: rgb(11 11 11 / 0.84); }
+  [data-layout="viewfinder"] .erect__frame { --dy: 0px; }
+  [data-layout="viewfinder"] .erect__readout { top: var(--space-4); right: var(--space-4); bottom: auto; background: rgb(11 11 11 / 0.9); }
+  [data-layout="viewfinder"] .sketch-hint {
+    left: var(--space-4);
+    bottom: var(--space-4);
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    background: rgb(11 11 11 / 0.7);
+  }
+
+  /* ---- D · Side rail ----
+     The copy keeps the left of the frame and the sketch runs down a narrow
+     strip on the right. The headline drops a size so its longest word still
+     fits the narrower column. */
+  [data-layout="rail"] { --rail-w: clamp(5rem, 25vw, 12rem); }
+
+  [data-layout="rail"] :is(.hero--erect, .hero--signal, .climb__stage) {
+    padding-right: calc(var(--rail-w) + 2 * var(--space-4));
+    padding-left: clamp(1rem, 4vw, 1.5rem);
+  }
+  [data-layout="rail"] .hero__title { font-size: clamp(1.625rem, min(0.6rem + 5.2vw, 10 * var(--vu)), 3.5rem); }
+  [data-layout="rail"] .signal__small { font-size: clamp(1.25rem, 0.5rem + 3.6vw, 2.5rem); }
+
+  [data-layout="rail"] .hero__sketch {
+    inset: var(--space-4) var(--space-4) var(--space-4) auto;
+    width: var(--rail-w);
+  }
+  [data-layout="rail"] .signal__sketch { bottom: calc(var(--tape-h) + var(--space-7) + var(--space-3)); }
+
+  /* Readout stacked at the top of the rail, the hint at its foot. */
+  [data-layout="rail"] .erect__frame { top: 3.75rem; height: calc(100% - 3.75rem - 3rem); }
+  [data-layout="rail"] .erect__readout {
+    top: var(--space-2);
+    right: var(--space-2);
+    left: var(--space-2);
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.25rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+  }
+  [data-layout="rail"] .sketch-hint {
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: var(--space-3);
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+  [data-layout="rail"] .sketch-hint span + span::before { content: none; }
+
+  [data-layout="rail"] .climb__stage { justify-content: flex-end; }
+  [data-layout="rail"] .climb__gauge { left: var(--space-2); width: 2.5rem; }
+  [data-layout="rail"] .climb__marker::before { width: 12px; }
+  [data-layout="rail"] .climb__marker span { padding: 0.2rem 0.35rem; font-size: 0.6875rem; }
+  [data-layout="rail"] .climb__hint { display: none; }
 }
 
 @media (max-width: 37.49em) {
@@ -1100,18 +1342,35 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   .hero__text { margin-top: var(--space-4); font-size: var(--fs-body); line-height: 1.55; }
   .hero__ctas { gap: var(--space-2); margin-top: var(--space-5); }
   .ghost-pill { height: var(--control-h-sm); padding-inline: var(--space-4); font-size: var(--fs-sm); }
-  .climb__stage { padding-left: calc(var(--space-4) + 3.25rem); padding-right: var(--space-4); }
-  .climb__gauge { left: var(--space-4); }
-  .climb__hint { display: none; }
+  .hero--erect,
+  .hero--signal,
+  .climb__stage { padding-inline: var(--space-4); }
+
+  [data-layout="scrim"] .climb__stage { padding-left: calc(var(--space-4) + 3.25rem); }
+  [data-layout="scrim"] .climb__gauge { left: var(--space-4); }
+  [data-layout="scrim"] .climb__hint { display: none; }
+  [data-layout="rail"] .hero__text { font-size: var(--fs-sm); }
 }
 
-/* ---------- Hero concept switcher ----------
-   A review tool (index.html, js/hero.js): remove once a hero is chosen. */
-.hero-switch {
+@media (max-width: 63.99em) and (prefers-reduced-motion: reduce) {
+  .sketch-hint { display: none; }
+  .hero__sketch { cursor: auto; }
+}
+
+/* ---------- Review switchers: hero concept and mobile layout ----------
+   Review tools (index.html, js/hero.js): remove once a hero and a mobile
+   layout are chosen. The layout switcher only shows below 64em, where the
+   mobile layouts apply. */
+.review-dock {
   position: fixed;
   z-index: 60;
   right: max(var(--space-4), env(safe-area-inset-right));
   bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  display: flex;
+  gap: var(--space-2);
+}
+
+.hero-switch {
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -1126,6 +1385,35 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 
 .hero-switch[hidden] { display: none; }
 .hero-switch__text { display: grid; gap: 3px; }
+
+@media (min-width: 64em) {
+  .hero-switch--layout { display: none; }
+}
+
+/* Phones: the two share the bottom edge, half each. */
+@media (max-width: 37.49em) {
+  .review-dock {
+    left: max(var(--space-3), env(safe-area-inset-left));
+    right: max(var(--space-3), env(safe-area-inset-right));
+    bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  }
+
+  .hero-switch {
+    flex: 1 1 0;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.3125rem 0.3125rem 0.3125rem 0.875rem;
+  }
+
+  .review-dock .hero-switch__text { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+
+  .review-dock .hero-switch__label { font-size: 0.625rem; letter-spacing: 0.1em; white-space: nowrap; }
+  .hero-switch__long { display: none; }
+  .review-dock .hero-switch__name { overflow: hidden; font-size: 0.8125rem; text-overflow: ellipsis; }
+  .review-dock .hero-switch__icon { flex: none; width: 2.25rem; height: 2.25rem; }
+}
 
 .hero-switch__label {
   color: var(--c-on-dark-muted);
@@ -1157,7 +1445,7 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 ::view-transition-new(root) { animation-duration: 320ms; }
 
 @media print {
-  .hero-switch { display: none; }
+  .review-dock { display: none; }
 }
 
 /* ---------- Stats ---------- */
