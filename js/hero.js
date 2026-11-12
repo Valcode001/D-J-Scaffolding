@@ -7,17 +7,19 @@
    only the visible one animates; one shared requestAnimationFrame loop feeds
    it scroll progress and an eased pointer position.
 
-   Below 64em, four layouts for the sketch are under review as well
-   (?layout=stack|scrim|viewfinder|rail, data-layout on .heroes, cycled by
-   the "Mobile layout" switcher, which only shows at those widths). Each
-   concept frames its sketch for view(): the layout there, else "desktop".
-   At those widths the sketch also answers touch: drag across it to move or
-   turn it, tap the Erection Sequence drawing to rebuild it.
+   Below 64em the sketch sits in one of four layouts (data-layout on
+   .heroes). D · Side rail is the chosen one (LAYOUT below); the other three
+   are kept whole, here and in css/styles.css, so any of them can be brought
+   back from one line. Each concept frames its sketch for view(): the layout
+   there, else "desktop". At those widths the sketch also answers touch: drag
+   across it to move or turn it, tap the Erection Sequence drawing to rebuild
+   it.
 
-   With prefers-reduced-motion: reduce nothing moves: each concept renders
-   its finished, static composition. Once a concept is chosen, keep its block
-   here (and in css/styles.css), delete the other two and the switchers;
-   once a layout is chosen, keep its entries in the VIEWS tables only.
+   With prefers-reduced-motion: reduce only the one-off intros play (the
+   headline, the Erection Sequence drawing and its lift count, the Steel &
+   Signal word sweep); the depth layers, The Climb's ascent, the spinning
+   lattice and touch-drag all stay still. Once a concept is chosen, keep its block
+   here (and in css/styles.css), delete the other two and the switcher.
    ========================================================================== */
 (() => {
   'use strict';
@@ -48,14 +50,27 @@
   // Pointer position, -1 → 1 across the screen; eased towards tx/ty.
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
-  /* ---------- Mobile layouts (under review) ---------- */
+  /* ---------- Mobile layouts ----------
+     Which of the four the sketch uses below 64em. All four stay in this file,
+     in the two VIEWS tables and in css/styles.css; only one is live.
+
+       LAYOUT        the chosen layout: change this one word to try another
+                     ('stack' | 'scrim' | 'viewfinder' | 'rail')
+       LAYOUT_REVIEW true puts the review controls back: the "Mobile layout"
+                     button in the dock, ?layout= and the remembered choice
+
+     With LAYOUT_REVIEW false, ?layout= and localStorage are ignored, so the
+     page always opens in LAYOUT. */
+  const LAYOUT = 'rail';
+  const LAYOUT_REVIEW = false;
+
   const LAYOUTS = [
     { id: 'stack', name: 'A · Stack' },
     { id: 'scrim', name: 'B · Background' },
     { id: 'viewfinder', name: 'C · Viewfinder' },
     { id: 'rail', name: 'D · Side rail' },
   ];
-  let layout = heroesEl.dataset.layout || LAYOUTS[0].id;
+  let layout = LAYOUTS.some((item) => item.id === LAYOUT) ? LAYOUT : LAYOUTS[0].id;
   const view = () => (mobile.matches ? layout : 'desktop');
 
   /* ---------- 1. Erection Sequence ----------
@@ -172,15 +187,12 @@
       el.querySelector('[data-erect-height]').textContent = (k * 2).toFixed(1);
     };
 
-    // (Re)start the lift count in step with the CSS drawing.
+    // (Re)start the lift count in step with the CSS drawing. The drawing
+    // builds with reduced motion too (it's a one-off, in place), so the count
+    // keeps pace with it either way.
     const begin = () => {
       timers.forEach(clearTimeout);
       t0 = performance.now();
-      if (reduceMotion) {
-        setReadout(LIFTS);
-        timers = [];
-        return;
-      }
       setReadout(0);
       timers = Array.from({ length: LIFTS }, (_, i) => setTimeout(() => setReadout(i + 1), liftAt(i + 1) + 300));
     };
@@ -197,7 +209,7 @@
       const sketch = svg.parentElement;
       const box = sketch.getBoundingClientRect();
       const seen = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
-      if (reduceMotion || view() !== 'stack' || seen >= box.height * 0.35 || !('IntersectionObserver' in window)) return false;
+      if (view() !== 'stack' || seen >= box.height * 0.35 || !('IntersectionObserver' in window)) return false;
       svg.classList.add('is-waiting');
       waiting = new IntersectionObserver(([entry]) => {
         if (entry.intersectionRatio < 0.35) return;
@@ -752,7 +764,7 @@
     const index = LAYOUTS.findIndex((item) => item.id === id);
     layout = id;
     heroesEl.dataset.layout = id;
-    storeLayout.set(id);
+    if (LAYOUT_REVIEW) storeLayout.set(id);
     if (layoutSwitch) {
       layoutSwitch.querySelector('.hero-switch__name').textContent = LAYOUTS[index].name;
       layoutSwitch.querySelector('.hero-switch__count').textContent = `${index + 1}/${LAYOUTS.length}`;
@@ -761,7 +773,9 @@
   };
 
   const layoutIds = LAYOUTS.map((item) => item.id);
-  const firstLayout = [params.get('layout'), storeLayout.get(), layout].find((id) => layoutIds.includes(id));
+  const firstLayout = LAYOUT_REVIEW
+    ? [params.get('layout'), storeLayout.get(), layout].find((id) => layoutIds.includes(id))
+    : layout;
   setLayout(firstLayout, false);
 
   let first = ids.indexOf(params.get('hero'));
@@ -777,7 +791,8 @@
     });
   }
 
-  if (layoutSwitch) {
+  // The layout is chosen, so its switcher stays hidden; LAYOUT_REVIEW brings it back.
+  if (layoutSwitch && LAYOUT_REVIEW) {
     layoutSwitch.hidden = false;
     layoutSwitch.addEventListener('click', () => {
       const next = LAYOUTS[(layoutIds.indexOf(layout) + 1) % LAYOUTS.length].id;

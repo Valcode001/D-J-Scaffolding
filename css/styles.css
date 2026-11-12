@@ -132,6 +132,15 @@
   :root { --vu: 1svh; }
 }
 
+/* Phones: the panels (hero, stats, Who We Are, What We Do, Products, Our
+   Work) run edge to edge instead of sitting 12px in from each side. --edge
+   is that inset everywhere, so zeroing it also lets the pinned scenes use
+   the full screen height. Text inside the panels keeps its own padding.
+   Tablets and up keep the inset. */
+@media (max-width: 47.99em) {
+  :root { --edge: 0px; }
+}
+
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -313,9 +322,15 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
    Three concepts are under review, one shown at a time (js/hero.js and the
    floating switcher). Shared here: the dark rounded frame under the overlaid
    header, the eyebrow, headline, supporting line and the two CTAs; each
-   concept's own block follows. All motion sits inside
-   prefers-reduced-motion: no-preference and starts from .is-playing, so with
-   reduced motion or without JavaScript each concept is its finished frame.
+   concept's own block follows. All motion starts from .is-playing, so
+   without JavaScript each concept is its finished frame.
+
+   Reduced motion means gentle motion, not none (many Android phones switch
+   the setting on with Battery Saver). The one-off intros play for everyone:
+   the headline rising, the Erection Sequence drawing, the Steel & Signal
+   word sweep. Continuous and parallax motion stays inside
+   prefers-reduced-motion: no-preference: the depth layers, The Climb, the
+   spinning lattice and the hazard-tape ticker.
    Once a concept is chosen, delete the other two blocks and the switcher. */
 :root {
   --f-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -499,16 +514,15 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 :is(.ghost-pill--primary, .btn--primary, .contact__submit):is(:hover, :focus-visible) { --lift-now: var(--lift-button); }
 
 /* Shared intro: eyebrow, then the headline lines rise, then text and CTAs.
-   --hero-at shifts the whole sequence per concept. */
+   --hero-at shifts the whole sequence per concept. A one-off, inside each
+   line's own mask, so it plays with reduced motion too. */
 @keyframes hero-rise { from { transform: translate3d(0, 110%, 0); } }
 @keyframes hero-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero.is-playing .hero__eyebrow { animation: hero-in 700ms var(--ease-out) var(--hero-at, 0ms) backwards; }
-  .hero.is-playing .hero__line > span { animation: hero-rise 1s var(--ease-out) calc(var(--hero-at, 0ms) + 80ms + var(--i, 0) * 110ms) backwards; }
-  .hero.is-playing .hero__text { animation: hero-in 800ms var(--ease-out) calc(var(--hero-at, 0ms) + 420ms) backwards; }
-  .hero.is-playing .hero__ctas { animation: hero-in 800ms var(--ease-out) calc(var(--hero-at, 0ms) + 520ms) backwards; }
-}
+.hero.is-playing .hero__eyebrow { animation: hero-in 700ms var(--ease-out) var(--hero-at, 0ms) backwards; }
+.hero.is-playing .hero__line > span { animation: hero-rise 1s var(--ease-out) calc(var(--hero-at, 0ms) + 80ms + var(--i, 0) * 110ms) backwards; }
+.hero.is-playing .hero__text { animation: hero-in 800ms var(--ease-out) calc(var(--hero-at, 0ms) + 420ms) backwards; }
+.hero.is-playing .hero__ctas { animation: hero-in 800ms var(--ease-out) calc(var(--hero-at, 0ms) + 520ms) backwards; }
 
 /* ---------- Hero 1 · Erection Sequence ----------
    A scaffold elevation, drawn in SVG by js/hero.js, goes up lift by lift
@@ -621,29 +635,32 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 @keyframes erect-pop { from { opacity: 0; transform: scale(0.2); } }
 @keyframes erect-fade { from { opacity: 0; } }
 
+/* The drawing builds once, in place, so it plays with reduced motion too.
+   Only the depth layers (parallax) wait for no-preference. */
+.hero--erect { --hero-at: 150ms; }
+
+/* Each path has pathLength="1", so one dash covers it exactly. */
+.hero--erect.is-playing .draw {
+  stroke-dasharray: 1 2;
+  animation: erect-draw var(--t, 320ms) cubic-bezier(0.45, 0, 0.2, 1) var(--d, 0ms) backwards;
+}
+
+.hero--erect.is-playing .pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: erect-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms) backwards;
+}
+
+.hero--erect.is-playing .fade { animation: erect-fade 500ms var(--ease) var(--d, 0ms) backwards; }
+
+/* Tap to rebuild (js/hero.js): dropping the animations for one frame
+   restarts them from the first lift. In layout A the drawing can start
+   below the fold, so it waits there, unbuilt, until scrolled into view. */
+.erect__frame.is-reset * { animation: none !important; }
+.erect__frame.is-waiting * { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .hero--erect { --hero-at: 150ms; }
   .hero--erect [data-depth] { will-change: transform; }
-
-  /* Each path has pathLength="1", so one dash covers it exactly. */
-  .hero--erect.is-playing .draw {
-    stroke-dasharray: 1 2;
-    animation: erect-draw var(--t, 320ms) cubic-bezier(0.45, 0, 0.2, 1) var(--d, 0ms) backwards;
-  }
-
-  .hero--erect.is-playing .pop {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: erect-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms) backwards;
-  }
-
-  .hero--erect.is-playing .fade { animation: erect-fade 500ms var(--ease) var(--d, 0ms) backwards; }
-
-  /* Tap to rebuild (js/hero.js): dropping the animations for one frame
-     restarts them from the first lift. In layout A the drawing can start
-     below the fold, so it waits there, unbuilt, until scrolled into view. */
-  .erect__frame.is-reset * { animation: none !important; }
-  .erect__frame.is-waiting * { animation-play-state: paused !important; }
 }
 
 /* ---------- Hero 2 · The Climb ----------
@@ -1037,12 +1054,22 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 @keyframes signal-show { 0%, 46% { opacity: 0; } 47%, 100% { opacity: 1; } }
 @keyframes signal-marquee { to { transform: translate3d(-50%, 0, 0); } }
 
+/* The board lays the word down once, so it plays with reduced motion too.
+   The ticker scrolls for as long as the page is open: no-preference only. */
+.hero--signal { --hero-at: 0ms; }
+.hero--signal.is-playing .signal__mega-wrap::after { animation: signal-board 1.3s cubic-bezier(0.77, 0, 0.18, 1) 300ms both; }
+.hero--signal.is-playing .signal__mega { animation: signal-show 1.3s linear 300ms both; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .hero--signal { --hero-at: 0ms; }
-  .hero--signal.is-playing .signal__mega-wrap::after { animation: signal-board 1.3s cubic-bezier(0.77, 0, 0.18, 1) 300ms both; }
-  .hero--signal.is-playing .signal__mega { animation: signal-show 1.3s linear 300ms both; }
   .signal__track { animation: signal-marquee 42s linear infinite; }
-  .signal__tape:is(:hover, :focus-within, .is-paused) .signal__track { animation-play-state: paused; }
+  /* The pause button (.is-paused) always stops it. Hovering it only does so
+     where there is a real cursor: a touch screen latches :hover on whatever
+     was last tapped, which would leave the tape stopped for good. */
+  .signal__tape.is-paused .signal__track { animation-play-state: paused; }
+
+  @media (hover: hover) {
+    .signal__tape:is(:hover, :focus-within) .signal__track { animation-play-state: paused; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1070,16 +1097,19 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
    The header sits above the frame here, so the frame drops the header's
    space and fills most of the screen beneath it.
 
-   How the sketch sits is under review: four layouts, set by data-layout on
-   .heroes (the "Mobile layout" switcher; ?layout=…):
+   How the sketch sits is set by data-layout on .heroes:
      stack       A · the copy on top, the sketch in its own space below
      scrim       B · the sketch behind the copy, a dark panel under the copy
      viewfinder  C · a cropped window above the copy that follows the build
      rail        D · side by side, the sketch in a narrow strip on the right
    In every layout the sketch stays visible and answers touch: drag across
    it, and tap the Erection Sequence drawing to rebuild it (js/hero.js).
-   Once one is chosen, keep the shared rules and its own block, delete the
-   other three blocks, and fold its selectors back to plain ones. */
+
+   D · Side rail is the chosen layout. The other three are kept, switched
+   off, so any of them can be brought back: LAYOUT at the top of js/hero.js
+   picks which one is live. Once the other three are no longer wanted, keep
+   the shared rules and the rail block, delete the other three blocks, and
+   fold its selectors back to plain ones. */
 @media (max-width: 63.99em) {
   :root { --hero-h: max(34rem, min(100 * var(--vu) - 5.5rem, 52rem)); }
 
@@ -1358,9 +1388,10 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 }
 
 /* ---------- Review switchers: hero concept and mobile layout ----------
-   Review tools (index.html, js/hero.js): remove once a hero and a mobile
-   layout are chosen. The layout switcher only shows below 64em, where the
-   mobile layouts apply. */
+   Review tools (index.html, js/hero.js): remove once a hero concept is
+   chosen. The mobile layout is chosen (D · Side rail), so its switcher is
+   left hidden — js/hero.js only unhides it with LAYOUT_REVIEW on, and then
+   only below 64em, where the mobile layouts apply. */
 .review-dock {
   position: fixed;
   z-index: 60;
@@ -1390,7 +1421,9 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   .hero-switch--layout { display: none; }
 }
 
-/* Phones: the two share the bottom edge, half each. */
+/* Phones: two switchers share the bottom edge, half each. The mobile layout
+   is chosen, so its button is hidden and only the concept switcher is left:
+   that one keeps its own width rather than stretching across the screen. */
 @media (max-width: 37.49em) {
   .review-dock {
     left: max(var(--space-3), env(safe-area-inset-left));
@@ -1406,6 +1439,9 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
     min-height: 3rem;
     padding: 0.3125rem 0.3125rem 0.3125rem 0.875rem;
   }
+
+  .review-dock:has(.hero-switch--layout[hidden]) { justify-content: flex-end; }
+  .review-dock:has(.hero-switch--layout[hidden]) .hero-switch { flex: 0 1 auto; }
 
   .review-dock .hero-switch__text { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 
@@ -1437,7 +1473,13 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 }
 
 .hero-switch__icon svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hero-switch:is(:hover, :focus-visible) .hero-switch__icon { rotate: 180deg; }
+/* Touch latches :hover on the last thing tapped, and this button is tapped a
+   lot while the hero is under review: the turn is for cursors only. */
+.hero-switch:focus-visible .hero-switch__icon { rotate: 180deg; }
+
+@media (hover: hover) {
+  .hero-switch:hover .hero-switch__icon { rotate: 180deg; }
+}
 .hero-switch:focus-visible { outline-color: var(--c-cta); }
 
 /* Switching heroes cross-fades the page (View Transitions, where supported). */
@@ -2537,6 +2579,29 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   .is-pinned .build__text { font-size: var(--fs-body); }
 }
 
+/* Short phones (an iPhone SE is 375 x 667, a mid-range Android 360 x 640).
+   js/main.js only pins this scene while every service still fits its pinned
+   cell, and at these heights the longest one overran by about 40px: the
+   scaffold stood finished and still instead of building as you scrolled.
+   Tightening the service copy and handing the band some of the yard's share
+   gets it back under, so the scene pins on phones too. The yard keeps as
+   much as it can, since that is where the drawing is. Below roughly 600px of
+   height nothing short of shrinking the drawing away would fit, so those
+   screens still get the plain, fully drawn fallback. */
+@media screen and (max-width: 63.99em) and (max-height: 52em) {
+  .is-pinned .build__yard { flex-basis: 44%; padding-top: var(--space-3); }
+  .is-pinned .build__band { gap: var(--space-3); padding: var(--space-3) var(--gutter) var(--space-4); }
+  .is-pinned .build__step { gap: var(--space-2); }
+  .is-pinned .build__name { font-size: 1.5rem; }
+  .is-pinned .build__text { font-size: var(--fs-sm); line-height: 1.35; }
+  .is-pinned .build__points { margin-top: var(--space-1); }
+  .is-pinned .build__points li { line-height: 1.3; }
+}
+
+@media screen and (max-width: 63.99em) and (max-height: 41em) {
+  .is-pinned .build__yard { flex-basis: 38%; }
+}
+
 .learn-more {
   position: relative;
   display: inline-flex;
@@ -3420,35 +3485,317 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   .is-pinned .job { padding-block: var(--space-1); }
 }
 
-/* ---------- Blog ---------- */
-.blog__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-5);
+/* ---------- Blog: the site-log index ----------
+   An editorial list, one row per article: the text leads and the photo
+   supports it. The rows are written in index.html, so the list reads and
+   links without JavaScript; js/main.js adds the filters, the preview and
+   the expanding panels.
+
+   Two interaction models, chosen by media query, never both at once:
+   - (hover: hover) and (pointer: fine): the title link is stretched over the
+     whole row, and one shared .log-preview follows the cursor.
+   - (hover: none): js/main.js swaps that link for a disclosure button, and
+     the row expands in place; the panel holds the link to the article. */
+
+/* Filters: the Products pattern (.kit__filters), on a light surface. */
+.log__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin-top: var(--content-gap);
 }
 
-/* The headline link is stretched over the whole card, so any click opens it. */
-.post {
+.log__filters[hidden] { display: none; }
+
+.log__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--c-primary);
+  border-radius: 999px;
+  background: var(--c-white);
+  color: var(--c-ink);
+  font-weight: 600;
+  font-size: var(--fs-label);
+  transition:
+    background-color var(--hover-duration), color var(--hover-duration),
+    border-color var(--hover-duration);
+}
+
+.log__filter:hover { background: var(--c-chip); }
+.log__filter[aria-pressed="true"] { border-color: var(--c-cta); background: var(--c-cta); }
+.log__count { font: 500 var(--fs-xs) / 1 var(--f-mono); opacity: 0.65; }
+.log :focus-visible { outline-color: var(--c-accent-ink); }
+
+.log__list {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--c-line);
+}
+
+.log__empty {
+  margin-top: var(--space-5);
+  color: var(--c-muted);
+  font-size: var(--fs-lead);
+}
+
+.log__empty[hidden] { display: none; }
+
+/* Filtering: the list changes at once, and the rows left fade in behind it. */
+@keyframes log-in { from { opacity: 0; transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .log__list.is-filtering .log-row:not([hidden]) { animation: log-in 240ms var(--ease) backwards; }
+}
+
+/* A row. The panel spans the full width underneath and only opens on touch. */
+.log-row {
   position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  transition: transform var(--hover-duration) var(--ease), border-color var(--hover-duration);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+  grid-template-areas:
+    "cat   cue"
+    "title cue"
+    "meta  cue"
+    "panel panel";
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-5) var(--space-3);
+  border-bottom: 1px solid var(--c-line);
+  transition: background-color var(--hover-duration);
 }
 
-/* Clickable card: lift (plus image zoom and accent cues below). */
-.post:is(:hover, :focus-within) { transform: translateY(calc(-1 * var(--lift-card))); }
+.log-row[hidden] { display: none; }
 
-.post__media {
-  overflow: hidden;
-  background: var(--c-dark);
+.log-row__cat {
+  grid-area: cat;
+  color: var(--c-accent-ink);
+  font: 600 var(--fs-xs) / 1.2 var(--f-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-.post__media img {
+/* The title carries the row, so it is the largest thing in it. */
+.log-row__title {
+  grid-area: title;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* The same title, whether it is a link (mouse) or a disclosure button (touch). */
+.log-row__title :is(a, button) {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  transition: color var(--hover-duration);
+}
+
+.log-row__title :focus-visible {
+  outline: 3px solid var(--c-accent-ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.log-row__meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--c-muted);
+  font: 500 var(--fs-xs) / 1.4 var(--f-mono);
+}
+
+.log-row__sep { width: 4px; height: 4px; border-radius: 50%; background: var(--c-cta); }
+
+/* The cue: an arrow where there is a cursor, a +/- toggle where there isn't.
+   2.75rem is 44px, the minimum tap target. */
+.log-row__cue {
+  position: relative;
+  grid-area: cue;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--c-line);
+  border-radius: 50%;
+  color: var(--c-ink);
+  transition:
+    background-color var(--hover-duration), border-color var(--hover-duration),
+    color var(--hover-duration);
+}
+
+.log-row__cue svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--hover-duration) var(--ease);
+}
+
+/* The panel sits above the stretched title link, so its own link stays
+   tappable while the rest of the row toggles. */
+.log-row__panel {
+  position: relative;
+  z-index: 2;
+  grid-area: panel;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--panel-duration) var(--ease);
+}
+
+.log-row__panel[hidden] { display: none; }
+.log-row.is-open .log-row__panel { grid-template-rows: 1fr; }
+
+.log-row__panel-inner {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-areas:
+    "thumb excerpt"
+    "thumb read";
+  align-content: start;
+  gap: var(--space-3) var(--space-4);
+}
+
+.log-row__thumb {
+  grid-area: thumb;
+  align-self: start;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
-  transition: transform 0.6s var(--ease);
+  border-radius: var(--radius-sm);
+  margin-top: var(--space-4);
+}
+
+.log-row__excerpt {
+  grid-area: excerpt;
+  margin-top: var(--space-4);
+  color: var(--c-body);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.log-row__read {
+  grid-area: read;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-5);
+  border-radius: 999px;
+  background: var(--c-primary);
+  color: var(--c-white);
+  font-weight: 600;
+  font-size: var(--fs-label);
+  transition: background-color var(--hover-duration);
+}
+
+.log-row__read svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--hover-duration) var(--ease);
+}
+
+.log-row__read:is(:hover, :focus-visible) { background: var(--c-primary-hover); }
+.log-row__read:is(:hover, :focus-visible) svg { translate: var(--icon-nudge) 0; }
+
+/* Mouse and trackpad: the row is one big link, and the preview does the rest. */
+@media (hover: hover) and (pointer: fine) {
+  .log-row__title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .log-row:hover { background: color-mix(in srgb, var(--c-cta) 10%, transparent); }
+  .log-row:hover .log-row__title a { color: var(--c-accent-ink); }
+  .log-row:hover .log-row__cue { border-color: var(--c-cta); background: var(--c-cta); }
+  .log-row:hover .log-row__cue svg { translate: var(--icon-nudge) 0; }
+}
+
+/* Touch: the arrow becomes a +, and a - once the row is open. */
+@media (hover: none) {
+  .log-row__cue svg { display: none; }
+
+  .log-row__cue::before,
+  .log-row__cue::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform var(--panel-duration) var(--ease);
+  }
+
+  .log-row__cue::after { transform: rotate(90deg); }
+  .log-row.is-open .log-row__cue { border-color: var(--c-cta); background: var(--c-cta); }
+  .log-row.is-open .log-row__cue::after { transform: rotate(90deg) scaleX(0); }
+}
+
+/* One shared preview for every row, moved by js/main.js. Decorative: it
+   repeats the photo already named by the row's title. */
+.log-preview {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: clamp(11rem, 18vw, 16rem);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--c-dark);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--hover-duration) var(--ease);
+  will-change: transform;
+}
+
+.log-preview.is-on { opacity: 1; }
+
+/* The aspect ratio is reserved here, so swapping the photo shifts nothing. */
+.log-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* From 48em the row reads as one line: category, title, date, cue. */
+@media (min-width: 48em) {
+  .log-row {
+    grid-template-columns: 10rem minmax(0, 1fr) auto 2.75rem;
+    grid-template-areas:
+      "cat title meta cue"
+      "panel panel panel panel";
+    gap: var(--space-5);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .log-row__panel-inner { grid-template-columns: 9rem minmax(0, 1fr); }
 }
 
 
@@ -3470,132 +3817,6 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 }
 
 .post__meta time { color: var(--c-muted); }
-
-.post__title {
-  font-family: var(--f-poppins);
-  font-weight: 600;
-  line-height: var(--lh-snug);
-}
-
-.post__title a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.post__title a:focus-visible { outline: none; }
-.post:focus-within { outline: 3px solid var(--c-accent-ink); outline-offset: 3px; }
-
-.post__excerpt {
-  color: var(--c-body);
-  line-height: 1.55;
-}
-
-/* Featured post: dark card; the photo absorbs any extra height. */
-.post--featured {
-  display: flex;
-  flex-direction: column;
-  background: var(--c-dark);
-  color: var(--c-white);
-}
-
-.post--featured .post__media {
-  flex: 1;
-  min-height: 16rem;
-}
-
-/* Keeps a square job photo from making this card, and the stack beside it, too tall. */
-.post--featured .post__media img { aspect-ratio: 4 / 3; }
-
-.post--featured .post__body {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-6);
-}
-
-.post--featured .post__meta time { color: var(--c-on-dark-muted); }
-
-.post--featured .post__title {
-  margin-top: var(--space-4);
-  font-size: var(--fs-h3);
-}
-
-.post--featured .post__excerpt {
-  margin: var(--space-3) 0 var(--space-5);
-  color: var(--c-on-dark-muted);
-  font-size: var(--fs-body);
-}
-
-.post__read {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: var(--space-3);
-  height: var(--control-h-sm);
-  padding: 0 var(--space-5);
-  border-radius: 999px;
-  background: var(--c-cta);
-  color: var(--c-on-cta);
-  font-family: var(--f-poppins);
-  font-weight: 600;
-  font-size: var(--fs-label);
-  transition: background-color var(--hover-duration);
-}
-
-.post--featured:is(:hover, :focus-within) .post__read { background: var(--c-cta-hover); }
-
-/* Icons drawn in the current text colour so they follow every theme. */
-.post__read-icon,
-.more-link__icon {
-  display: block;
-  background: currentColor;
-  -webkit-mask: url("../assets/icons/external-link.svg") center / contain no-repeat;
-  mask: url("../assets/icons/external-link.svg") center / contain no-repeat;
-}
-
-.post__read-icon { width: 18px; height: 18px; transition: translate var(--hover-duration) var(--ease); }
-.post:is(:hover, :focus-within) .post__read-icon { translate: var(--icon-nudge) calc(-1 * var(--icon-nudge)); }
-
-.blog__side {
-  display: grid;
-  grid-template-rows: repeat(3, 1fr);
-  gap: var(--space-4);
-}
-
-.post--compact {
-  display: grid;
-  grid-template-columns: 12.5rem 1fr;
-  border: 1px solid var(--c-line);
-  background: var(--c-white);
-}
-
-/* Restored shadow. It switches with the lift instead of animating, because
-   box-shadow isn't a transform/opacity property (the lift still eases). */
-.post--compact:is(:hover, :focus-within) {
-  border-color: var(--c-accent-ink);
-  box-shadow: 0 12px 30px rgb(var(--rgb-dark) / 0.12);
-}
-
-.post--compact .post__body {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: var(--space-4) var(--space-5);
-}
-
-.post--compact .post__title {
-  margin-top: var(--space-2);
-  font-size: 1.125rem;
-}
-
-.post--compact .post__title a { transition: color var(--hover-duration); }
-.post--compact:is(:hover, :focus-within) .post__title a { color: var(--c-accent-ink); }
-
-.post--compact .post__excerpt {
-  margin-top: var(--space-1);
-  font-size: var(--fs-sm);
-}
 
 .blog__more { margin-top: var(--space-7); }
 
@@ -4245,9 +4466,6 @@ select.field__input {
 
   .quotes { grid-template-columns: 1fr; }
 
-  .blog__grid { grid-template-columns: 1fr; }
-  .post--featured .post__media { flex: none; min-height: 0; height: 15rem; }
-  .blog__side { grid-template-rows: none; }
   .blog__more-list { grid-template-columns: 1fr; gap: var(--space-3); }
 
   /* Who We Are: copy on top, the mosaic as a band beneath it. */
@@ -4322,12 +4540,6 @@ select.field__input {
   .process__steps { grid-template-columns: 1fr; gap: var(--space-5); padding: var(--space-6) var(--space-2); }
   .step + .step { border-left: 0; }
 
-  .post--compact { grid-template-columns: 7rem 1fr; }
-  .post--compact .post__body { padding: var(--space-3) var(--space-4); }
-  .post--compact .post__title { font-size: var(--fs-body); }
-  .post--compact .post__excerpt { display: none; }
-  .post--featured .post__body { padding: var(--space-5); }
-
   .badges { gap: var(--space-4); }
   .badges li { width: 5.75rem; }
   .badges img { width: 64px; }
@@ -4348,21 +4560,28 @@ select.field__input {
   .certs__grid,
   .projects,
   .quotes,
-  .blog__grid,
   .blog__more-list,
   .faq__grid,
   .contact__form,
   .process__steps,
-  .site-footer__inner,
-  .post--compact { grid-template-columns: minmax(0, 1fr); }
+  .site-footer__inner { grid-template-columns: minmax(0, 1fr); }
 
-  .post--compact .post__media { height: 8rem; }
+  /* The log row drops to a single column: the cue moves under the text. */
+  .log-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "cat" "title" "meta" "cue" "panel";
+    justify-items: start;
+  }
+
+  .log-row__cue { justify-self: start; }
+  .log-row__panel-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "thumb" "excerpt" "read"; }
+  .log-row__thumb { max-width: 10rem; }
 
   h1, h2, h3, h4, p, li, a, summary, label { overflow-wrap: anywhere; }
 
   .btn,
   .learn-more,
-  .post__read,
+  .log-row__read,
   .project__link,
   .explore-btn,
   .product__buy {
@@ -4380,7 +4599,9 @@ select.field__input {
    Motion
    Timings, distances and the stagger live in the "Motion" tokens on :root.
    js/main.js tags reveal targets with data-reveal and adds .js-reveal to
-   <html>, so without JavaScript (or with reduced motion) nothing is hidden.
+   <html>, so without JavaScript nothing is hidden. With reduced motion the
+   reveals still run, as plain fades: the reduce block at the end zeroes
+   --reveal-distance and --settle-scale, so nothing rises or scales.
    Only opacity and transform animate, so nothing shifts layout.
    ========================================================================== */
 @keyframes reveal-up {
@@ -4391,26 +4612,26 @@ select.field__input {
   from { opacity: 0; }
 }
 
+/* Waiting to enter view: invisible, but still taking up its space. */
+.js-reveal [data-reveal]:not(.is-revealed) { opacity: 0; }
+
+/* Card images settle from a slight scale once their card is revealed
+   (each image's own transform transition does the settling). */
+.js-reveal [data-reveal]:not(.is-revealed) :is(.bento__img, .product__img, .project__img) {
+  transform: scale(var(--settle-scale));
+}
+
+/* Entering: runs once. "backwards" holds the start state through the
+   stagger delay, then hands back to the element's own styles, so hover
+   transforms keep working afterwards. */
+.js-reveal [data-reveal].is-revealed {
+  animation: reveal-up var(--reveal-duration) var(--ease) backwards;
+  animation-delay: calc(min(var(--reveal-index, 0), var(--reveal-max-steps)) * var(--reveal-stagger));
+}
+
+.js-reveal [data-reveal="fade"].is-revealed { animation-name: reveal-fade; }
+
 @media (prefers-reduced-motion: no-preference) {
-  /* Waiting to enter view: invisible, but still taking up its space. */
-  .js-reveal [data-reveal]:not(.is-revealed) { opacity: 0; }
-
-  /* Card images settle from a slight scale once their card is revealed
-     (each image's own transform transition does the settling). */
-  .js-reveal [data-reveal]:not(.is-revealed) :is(.bento__img, .product__img, .project__img, .post__media img) {
-    transform: scale(var(--settle-scale));
-  }
-
-  /* Entering: runs once. "backwards" holds the start state through the
-     stagger delay, then hands back to the element's own styles, so hover
-     transforms keep working afterwards. */
-  .js-reveal [data-reveal].is-revealed {
-    animation: reveal-up var(--reveal-duration) var(--ease) backwards;
-    animation-delay: calc(min(var(--reveal-index, 0), var(--reveal-max-steps)) * var(--reveal-stagger));
-  }
-
-  .js-reveal [data-reveal="fade"].is-revealed { animation-name: reveal-fade; }
-
   /* Systems: the newly selected tab's panel fades in, so the switch reads. */
   .tab-panel { animation: reveal-fade var(--panel-duration) var(--ease) backwards; }
 }
@@ -4425,7 +4646,16 @@ select.field__input {
 @media (prefers-reduced-motion: no-preference) {
   .mosaic.is-looping .mosaic__col { animation: mosaic-scroll var(--mosaic-duration) linear infinite; }
   .mosaic.is-looping .mosaic__col:nth-child(2) { animation-direction: reverse; }
-  .mosaic:is(:hover, .is-paused) .mosaic__col { animation-play-state: paused; }
+
+  /* The pause button (.is-paused) always stops the columns. Hovering them
+     only does so where there is a real cursor: a touch screen latches :hover
+     on whatever was last tapped or dragged over, so on a phone one tap
+     anywhere near the mosaic would freeze it for the rest of the visit. */
+  .mosaic.is-paused .mosaic__col { animation-play-state: paused; }
+
+  @media (hover: hover) {
+    .mosaic:hover .mosaic__col { animation-play-state: paused; }
+  }
 }
 
 @media print {
@@ -4450,12 +4680,12 @@ select.field__input {
 /* Card photos. Three independent properties compose without fighting:
    transform = cursor drift + hover zoom, translate = scroll parallax,
    scale = the headroom that keeps parallax from showing an edge. */
-:is(.bento__img, .product__img, .project__img, .post__media img) {
+:is(.bento__img, .product__img, .project__img) {
   transform: translate(var(--img-dx, 0px), var(--img-dy, 0px)) scale(var(--img-zoom, 1));
   transition: transform var(--img-duration) var(--ease);
 }
 
-:is(.bento__tile, .product, .project, .post):is(:hover, :focus-within) { --img-zoom: var(--zoom-card); }
+:is(.bento__tile, .product, .project):is(:hover, :focus-within) { --img-zoom: var(--zoom-card); }
 
 /* Product photos may only drift up: drifting down would push the photo's
    bottom edge past its fade and into the card's text. */
@@ -4471,14 +4701,14 @@ select.field__input {
 /* Cursor highlight: a soft light that follows the pointer across a card
    (desktop only; js/main.js adds the .card-spot layer). It sits under the
    card's content, so text never changes position or colour. */
-:is(.bento__tile, .product, .project, .post, .more-link, .buy__item) {
+:is(.bento__tile, .product, .project, .more-link, .buy__item) {
   position: relative;
   isolation: isolate;
   --spot-color: var(--spot-light);
 }
 
 :is(.more-link, .buy__item) { overflow: hidden; }
-:is(.bento__tile--since, .bento__tile--area, .bento__tile--cover, .bento__tile--accredited, .product, .post--featured, .more-link) { --spot-color: var(--spot-dark); }
+:is(.bento__tile--since, .bento__tile--area, .bento__tile--cover, .bento__tile--accredited, .product, .more-link) { --spot-color: var(--spot-dark); }
 
 .card-spot {
   position: absolute;
@@ -4490,7 +4720,7 @@ select.field__input {
   transition: opacity 300ms var(--ease);
 }
 
-:is(.bento__tile, .product, .project, .post, .more-link, .buy__item):is(:hover, :focus-within) > .card-spot { opacity: 1; }
+:is(.bento__tile, .product, .project, .more-link, .buy__item):is(:hover, :focus-within) > .card-spot { opacity: 1; }
 
 /* Link and arrow icons nudge toward where they point. */
 :is(.project__link, .product__more) img { transition: translate var(--hover-duration) var(--ease); }
@@ -4580,19 +4810,50 @@ select.field__input {
     var(--grid-size) var(--grid-size);
 }
 
-/* Touch screens have no hover: a short press gives the feedback instead. */
+/* Touch screens have no hover: a short press gives the feedback instead.
+   The hover *movement* is switched off with it. A touch screen latches
+   :hover on whatever was last tapped, so a card left lifted and its photo
+   left zoomed is motion the visitor never asked for and can't undo — and it
+   would sit on top of the scroll parallax the same photo is already carrying.
+   Zeroing the same tokens prefers-reduced-motion zeroes turns off every lift,
+   zoom and icon nudge at once; the colour feedback stays. Scroll-triggered
+   and autoplay animations are untouched. */
 @media (hover: none) {
+  :root {
+    --lift-button: 0px;
+    --lift-card: 0px;
+    --zoom-card: 1;
+    --icon-nudge: 0px;
+  }
+
+  /* The one hover zoom not on a token: the product card's line drawing. */
+  .kit-card:is(:hover, :focus-within) .kit-card__media svg { scale: 1; }
+
   :is(.ghost-pill, .btn, .contact__submit, .project__link, .product__buy, .product__more,
-      .explore-btn, .post__read, .social, .tab, .faq__item summary):active { scale: var(--tap-scale); }
-  :is(.post, .more-link):active { scale: 0.99; }
+      .explore-btn, .log__filter, .log-row__read, .social, .tab, .faq__item summary):active { scale: var(--tap-scale); }
+  .more-link:active { scale: 0.99; }
 }
 
+/* Reduced motion: gentle motion, not none. Many Android phones turn this
+   setting on with Battery Saver, and a page that never moves reads as broken.
+   What still plays: the hero intros (headline, the Erection Sequence drawing,
+   the Steel & Signal word sweep), scroll reveals as plain fades, the stat
+   counters, and What We Do building as you scroll (title held still). What
+   stops: everything continuous or parallax — the Who We Are mosaic, the
+   hazard-tape ticker, the spinning lattice, The Climb, the hero depth layers,
+   photo parallax, the Our Work card stack — plus hover movement and the
+   cursor effects. Those all sit inside prefers-reduced-motion: no-preference
+   or behind reduceMotion in js/main.js and js/hero.js. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 
-  /* No movement on hover either: colour feedback stays, lifts, zooms,
-     nudges and turns go. (Cursor and scroll effects don't start at all.) */
   :root {
+    /* Reveals fade in place: nothing rises or scales into view. */
+    --reveal-distance: 0px;
+    --settle-scale: 1;
+
+    /* No movement on hover either: colour feedback stays, lifts, zooms,
+       nudges and turns go. */
     --lift-button: 0px;
     --lift-card: 0px;
     --zoom-card: 1;
@@ -4600,9 +4861,17 @@ select.field__input {
     --tap-scale: 1;
   }
 
-  *, *::before, *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  /* Transitions snap, apart from the counters' roll. (Animations need no
+     override: the continuous ones never start, and the ones left above are
+     the gentle ones meant to play.)
+     "none", not a near-zero duration: an element that declares no transition
+     still has transition-property: all, so a 0.01ms duration gives every
+     property of every element a one-frame transition. Layout read straight
+     after a class change then sees the old values — the What We Do scene
+     measured its services at 0px tall that way and refused to pin. Nothing
+     listens for transitionend, so dropping them outright is safe. */
+  *:not(.odometer__strip), *::before, *::after {
+    transition: none !important;
   }
 }
 

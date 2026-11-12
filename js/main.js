@@ -202,7 +202,8 @@
   // Each target fades up once as it enters view; items entering together
   // stagger in page order. Timings and distances are the "Motion" tokens in
   // styles.css. Content already on screen at load is left alone (so nothing
-  // flickers), and with reduced motion or no JavaScript nothing is hidden.
+  // flickers), and with no JavaScript nothing is hidden. With reduced motion
+  // they still run, as plain fades (styles.css zeroes the rise there).
   const REVEAL = {
     // Intros fade up; lists, grids and sequences stagger item by item.
     up: [
@@ -213,7 +214,7 @@
       '.buy__title', '.buy__list > li',
       '.process__steps > li',
       '.projects > li', '.subhead',
-      '.blog__grid .post', '.blog__more-title', '.blog__more-list > li',
+      '.log__list > li',
       '.kit__head', '.kit__filters',
     ],
     // Blocks that read better arriving as one piece.
@@ -223,7 +224,7 @@
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if ('IntersectionObserver' in window && !reduceMotion) {
+  if ('IntersectionObserver' in window) {
     const fadeSelector = REVEAL.fade.join(',');
     const targets = [...document.querySelectorAll([...REVEAL.up, ...REVEAL.fade].join(','))]
       .filter((el) => el.getBoundingClientRect().top >= window.innerHeight);
@@ -274,17 +275,19 @@
   // on primary CTAs and a blueprint grid lens that follows the cursor. Scroll
   // drives photo parallax, the section title rules and the process line.
   // Intensities are the "Interaction" tokens in styles.css: this code only
-  // measures and writes variables. With reduced motion none of it starts.
+  // measures and writes variables. With reduced motion the cursor effects and
+  // the parallax don't start; the title rules and the process line still draw
+  // as you scroll, as they only grow a line in place.
   // iOS only applies :active (the touch press feedback) with a touch listener.
   document.addEventListener('touchstart', () => {}, { passive: true });
 
-  if (!reduceMotion) {
+  if ('IntersectionObserver' in window) {
     const css = getComputedStyle(document.documentElement);
     const token = (name) => parseFloat(css.getPropertyValue(name)) || 0;
 
     /* Cursor (mouse and trackpad only) */
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      const CARDS = '.bento__tile:not(.bento__tile--strip), .product, .project, .post, .more-link, .buy__item';
+    if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const CARDS = '.bento__tile:not(.bento__tile--strip), .product, .project, .more-link, .buy__item';
       const magnets = [...document.querySelectorAll('.ghost-pill--primary, .btn--primary')];
       const pull = token('--magnet-pull');
       const reach = token('--magnet-radius');
@@ -411,10 +414,14 @@
     const items = new Map();  // observed frame element -> item
     const track = (frameEl, item) => items.set(frameEl, item);
 
-    document.querySelectorAll('.bento__img, .projects:not(.projects--catalogs) .project__img, .post--featured .post__media img')
-      .forEach((img) => { img.classList.add('js-parallax'); track(img.parentElement, { type: 'parallax', el: img }); });
-    document.querySelectorAll('.bento__tile--strip')
-      .forEach((tile) => track(tile, { type: 'strip', el: tile }));
+    // Parallax (photos drifting in their frames, the strip's columns sliding
+    // against each other) is the motion reduced motion asks us to drop.
+    if (!reduceMotion) {
+      document.querySelectorAll('.bento__img, .projects:not(.projects--catalogs) .project__img')
+        .forEach((img) => { img.classList.add('js-parallax'); track(img.parentElement, { type: 'parallax', el: img }); });
+      document.querySelectorAll('.bento__tile--strip')
+        .forEach((tile) => track(tile, { type: 'strip', el: tile }));
+    }
     document.querySelectorAll('.section__title')
       .forEach((title) => track(title, { type: 'rule', el: title }));
     document.querySelectorAll('.process__steps')
@@ -463,9 +470,11 @@
   // track, so the page's normal scrolling drives it and nothing takes over the
   // wheel. .is-pinned is only added where motion is allowed and the content
   // fits the screen; everywhere else the section stays ordinary content.
+  // gentle: the scene is calm enough to run with reduced motion too (it
+  // draws and fades in place); otherwise reduced motion leaves it unpinned.
   // render(p, approach): p runs 0 to 1 while pinned, approach 1 to 0 as the
   // panel rises into view.
-  const pinScene = ({ track, scene, query, fits, render, unpin }) => {
+  const pinScene = ({ track, scene, query, gentle = false, fits, render, unpin }) => {
     const media = window.matchMedia(query);
     let pinned = false;
     let range = 1;
@@ -500,7 +509,7 @@
     const refresh = () => {
       lastWidth = window.innerWidth;
       lastHeight = window.innerHeight;
-      const wanted = !reduceMotion && media.matches;
+      const wanted = (gentle || !reduceMotion) && media.matches;
       track.classList.toggle('is-pinned', wanted);
       pinned = wanted && fits();
       track.classList.toggle('is-pinned', pinned);
@@ -695,22 +704,28 @@
   });
   buildTrack.querySelector('.build__band').prepend(buildRail);
 
+  // Gentle: with reduced motion it still pins, builds the scaffold and fades
+  // the services in place, but the title and the drawing hold still.
   const buildScene = pinScene({
     track: buildTrack,
     scene: buildTrack.querySelector('.build__scene'),
     query: '(min-height: 36em)',
+    gentle: true,
     fits: () => buildSteps.every((step) => step.scrollHeight <= step.clientHeight + 1),
     render: (p) => {
       const room = buildYard.clientWidth;
       const width = buildTitle.offsetWidth;
       // On large screens the scaffold drifts the opposite way to the title, so the
       // words show either side of it. It then needs the space the lead sat in.
-      const drift = desktop.matches ? Math.max(0, room - buildDrawing.getBoundingClientRect().width) * 0.4 : 0;
+      const drift = desktop.matches && !reduceMotion
+        ? Math.max(0, room - buildDrawing.getBoundingClientRect().width) * 0.4
+        : 0;
+      const titleX = reduceMotion ? room * 0.03 : lerp(room * 0.03, room * 0.97 - width, p);
       const position = p * buildSteps.length;
       const active = Math.min(Math.floor(position), buildSteps.length - 1);
 
       drawScaffold(p);
-      buildTitle.style.transform = `translate3d(${lerp(room * 0.03, room * 0.97 - width, p).toFixed(1)}px, 0, 0)`;
+      buildTitle.style.transform = `translate3d(${titleX.toFixed(1)}px, 0, 0)`;
       buildDrawing.style.transform = `translate3d(${lerp(drift, -drift, p).toFixed(1)}px, 0, 0)`;
       buildLead.style.opacity = drift ? (1 - clamp((p - 0.14) / 0.08, 0, 1)).toFixed(3) : '';
       buildSteps.forEach((step, i) => {
@@ -980,5 +995,305 @@
     });
 
     apply();
+  }
+
+  /* ---------- Blog: the site-log index ---------- */
+  // The rows are written in index.html, so the list reads and links with this
+  // script off. Here we add: the category filters (built from the rows, so
+  // they can never disagree with them), one shared preview that follows the
+  // cursor on mouse devices, and inline panels that open on touch.
+  //
+  // The two interaction models never run together. A row is either a link
+  // (mouse, and the no-script default) or a disclosure button (touch), picked
+  // by a media-query listener, so a hybrid device switches over when the way
+  // it is being used changes.
+  const log = document.querySelector('.log');
+  if (log) {
+    const list = log.querySelector('.log__list');
+    const filterBox = log.querySelector('.log__filters');
+    const logStatus = log.querySelector('.log__status');
+    const empty = log.querySelector('.log__empty');
+    const coarse = window.matchMedia('(hover: none)');
+
+    const items = [...list.querySelectorAll('.log-row')].map((row) => ({
+      row,
+      title: row.querySelector('.log-row__title'),
+      panel: row.querySelector('.log-row__panel'),
+      href: row.querySelector('.log-row__title a').getAttribute('href'),
+      img: row.dataset.img,
+      cat: row.dataset.cat,
+    }));
+    const byRow = new Map(items.map((item) => [item.row, item]));
+    const control = (item) => item.title.firstElementChild;
+
+    /* ---- Categories, counted from the rows ---- */
+    const cats = new Map();
+    items.forEach((item) => {
+      if (!cats.has(item.cat)) {
+        cats.set(item.cat, { name: item.row.querySelector('.log-row__cat').textContent.trim(), count: 0 });
+      }
+      cats.get(item.cat).count += 1;
+    });
+
+    const makeFilter = (slug, name, count) => {
+      const button = document.createElement('button');
+      button.className = 'log__filter';
+      button.type = 'button';
+      button.dataset.filter = slug;
+      button.setAttribute('aria-pressed', 'false');
+      const tally = document.createElement('span');
+      tally.className = 'log__count';
+      tally.textContent = count;
+      button.append(`${name} `, tally);
+      return button;
+    };
+
+    filterBox.append(makeFilter('all', 'All', items.length));
+    cats.forEach((cat, slug) => filterBox.append(makeFilter(slug, cat.name, cat.count)));
+    filterBox.hidden = false;
+    const filters = [...filterBox.children];
+
+    /* ---- Open and close (touch) ---- */
+    const closeRow = (item) => {
+      item.row.classList.remove('is-open');
+      const el = control(item);
+      if (el.tagName === 'BUTTON') el.setAttribute('aria-expanded', 'false');
+    };
+
+    const openRow = (item) => {
+      items.forEach((other) => { if (other !== item) closeRow(other); });  // one at a time
+      item.row.classList.add('is-open');
+      control(item).setAttribute('aria-expanded', 'true');
+    };
+
+    /* ---- Filtering ---- */
+    let current = 'all';
+
+    const apply = (announce) => {
+      let shown = 0;
+      items.forEach((item) => {
+        const match = current === 'all' || item.cat === current;
+        item.row.hidden = !match;
+        if (match) shown += 1;
+        else closeRow(item);
+      });
+      filters.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === current)));
+      empty.hidden = shown > 0;
+
+      if (announce) {
+        const noun = shown === 1 ? 'article' : 'articles';
+        logStatus.textContent = current === 'all'
+          ? `Showing all ${shown} ${noun}`
+          : `Showing ${shown} ${noun} in ${cats.get(current).name}`;
+      }
+    };
+
+    // The filter is in the URL, so a filtered list can be shared and survives
+    // a refresh. replaceState: filtering isn't a page the Back button should
+    // have to walk through.
+    const setParam = (value) => {
+      const url = new URL(window.location.href);
+      if (value === 'all') url.searchParams.delete('category');
+      else url.searchParams.set('category', value);
+      window.history.replaceState(null, '', url);
+    };
+
+    // The list changes at once and the rows that remain fade in behind it.
+    // (The Products grid cross-fades the whole page with a View Transition;
+    // this list is longer and sits further down, so it stays local: nothing
+    // waits on a full-page snapshot.)
+    const FADE = 240;
+    let fadeTimer = 0;
+
+    filterBox.addEventListener('click', (event) => {
+      const button = event.target.closest('.log__filter');
+      if (!button || button.dataset.filter === current) return;
+      current = button.dataset.filter;
+      setParam(current);
+      apply(true);
+      if (reduceMotion) return;
+      list.classList.remove('is-filtering');
+      void list.offsetWidth;                  // so the animation restarts
+      list.classList.add('is-filtering');
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => list.classList.remove('is-filtering'), FADE);
+    });
+
+    /* ---- Link (mouse) or disclosure button (touch) ---- */
+    let touchMode = null;
+
+    const setMode = (touch) => {
+      if (touch === touchMode) return;
+      touchMode = touch;
+
+      items.forEach((item) => {
+        const old = control(item);
+        const next = document.createElement(touch ? 'button' : 'a');
+        next.textContent = old.textContent;
+        if (touch) {
+          next.type = 'button';
+          next.setAttribute('aria-expanded', 'false');
+          next.setAttribute('aria-controls', item.panel.id);
+        } else {
+          next.href = item.href;
+        }
+        const refocus = document.activeElement === old;
+        item.title.replaceChild(next, old);
+        if (refocus) next.focus({ preventScroll: true });
+        item.row.classList.remove('is-open');
+        item.panel.hidden = !touch;   // nothing to expand where there is a cursor
+      });
+
+      if (touch) hidePreview();
+    };
+
+    list.addEventListener('click', (event) => {
+      const button = event.target.closest('.log-row__title button');
+      if (!button) return;
+      const item = byRow.get(button.closest('.log-row'));
+      if (item.row.classList.contains('is-open')) closeRow(item);
+      else openRow(item);
+    });
+
+    /* ---- The floating preview (mouse) ----
+       One element for the whole list. It is eased towards the cursor in a
+       rAF loop and moved with transform only, so a mousemove never touches
+       layout or state. With reduced motion it doesn't follow: it fades in
+       beside the row, which is also what keyboard focus does. */
+    let preview = null;
+    let previewImg = null;
+    let hoverRow = null;
+    let anchored = false;
+    let previewFrame = 0;
+    const at = { x: 0, y: 0 };
+    const to = { x: 0, y: 0 };
+    const size = { w: 0, h: 0 };
+    const EDGE = 16;
+
+    const build = () => {
+      if (preview) return;
+      preview = document.createElement('div');
+      preview.className = 'log-preview';
+      preview.setAttribute('aria-hidden', 'true');   // decorative: the row already says what this is
+      previewImg = document.createElement('img');
+      previewImg.alt = '';
+      previewImg.decoding = 'async';
+      preview.append(previewImg);
+      document.body.append(preview);
+    };
+
+    const render = () => {
+      previewFrame = 0;
+      at.x = lerp(at.x, to.x, 0.16);
+      at.y = lerp(at.y, to.y, 0.16);
+      preview.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0)`;
+      if (Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.5) wake();
+    };
+
+    const wake = () => { if (!previewFrame) previewFrame = requestAnimationFrame(render); };
+
+    // Measured when it appears and on resize, never while the cursor moves:
+    // a pointermove must not read layout.
+    const measure = () => {
+      size.w = preview.offsetWidth;
+      size.h = preview.offsetHeight;
+    };
+
+    const fit = (x, y) => {
+      to.x = clamp(x, EDGE, Math.max(EDGE, window.innerWidth - size.w - EDGE));
+      to.y = clamp(y, EDGE, Math.max(EDGE, window.innerHeight - size.h - EDGE));
+    };
+
+    // Kept whole, inside the viewport, whichever edge the cursor is near.
+    const aim = (x, y) => fit(x + 24, y - size.h / 2);
+
+    // Beside the row, clear of the arrow: for keyboard focus and reduced motion.
+    const anchor = (row) => {
+      const box = row.getBoundingClientRect();
+      fit(box.right - size.w - 56, box.top + (box.height - size.h) / 2);
+    };
+
+    const settle = () => { at.x = to.x; at.y = to.y; };
+
+    const showPreview = (item) => {
+      build();
+      // Swapped on hover, so the photo is already decoded by the time the
+      // cursor reaches the next row. The box is sized in CSS, so this shifts
+      // nothing while it loads.
+      if (previewImg.getAttribute('src') !== item.img) previewImg.src = item.img;
+      const first = !preview.classList.contains('is-on');
+      preview.classList.add('is-on');
+      measure();
+      return first;
+    };
+
+    function hidePreview() {
+      hoverRow = null;
+      anchored = false;
+      if (preview) preview.classList.remove('is-on');
+    }
+
+    list.addEventListener('pointerover', (event) => {
+      if (touchMode || event.pointerType !== 'mouse') return;
+      const row = event.target.closest('.log-row');
+      if (!row || row === hoverRow) return;
+      hoverRow = row;
+      anchored = false;               // the cursor takes over from keyboard focus
+      const first = showPreview(byRow.get(row));
+      if (reduceMotion) anchor(row);
+      else aim(event.clientX, event.clientY);
+      if (first) settle();            // appear in place; between rows it eases across
+      wake();
+    });
+
+    list.addEventListener('pointermove', (event) => {
+      if (touchMode || reduceMotion || anchored || !hoverRow || event.pointerType !== 'mouse') return;
+      aim(event.clientX, event.clientY);
+      wake();
+    }, { passive: true });
+
+    list.addEventListener('pointerleave', () => { if (!anchored) hidePreview(); });
+
+    // Keyboard: the same preview, parked beside the focused row.
+    list.addEventListener('focusin', (event) => {
+      if (touchMode) return;
+      const row = event.target.closest('.log-row');
+      if (!row) return;
+      showPreview(byRow.get(row));
+      hoverRow = row;
+      anchored = true;
+      anchor(row);
+      settle();
+      wake();
+    });
+
+    list.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && list.contains(event.relatedTarget)) return;
+      hidePreview();
+    });
+
+    // Parked beside a row, it has to keep up if the page moves under it.
+    window.addEventListener('scroll', () => {
+      if (!anchored || !hoverRow) return;
+      anchor(hoverRow);
+      settle();
+      wake();
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      if (!preview || !preview.classList.contains('is-on')) return;
+      measure();
+      if (anchored && hoverRow) { anchor(hoverRow); settle(); wake(); }
+      else hidePreview();
+    });
+
+    /* ---- Start ---- */
+    const wanted = new URLSearchParams(window.location.search).get('category');
+    if (wanted && cats.has(wanted)) current = wanted;
+    else if (wanted) setParam('all');          // a category that no longer exists
+    apply(false);
+
+    setMode(coarse.matches);
+    coarse.addEventListener('change', (event) => setMode(event.matches));
   }
 })();

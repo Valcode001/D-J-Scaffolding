@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter:wght@400;500;600;700;800&family=Istok+Web:wght@700&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2026-11-11.1">
+  <link rel="stylesheet" href="css/styles.css?v=2026-11-11.5">
   <link rel="preload" as="image" media="(max-width: 63.99em)" href="assets/images/dj/hero-mobile.jpg" fetchpriority="high">
   <link rel="preload" as="image" media="(min-width: 64em)" imagesrcset="assets/images/dj/hero-1600.jpg 1600w, assets/images/dj/hero-2880.jpg 2880w" imagesizes="100vw" fetchpriority="high">
 </head>
@@ -51,10 +51,13 @@
            switcher (end of the page) cycles them; js/hero.js runs them. Once
            one is chosen, delete the other two sections, the switcher, and
            their blocks in css/styles.css and js/hero.js. -->
-      <!-- data-layout: how the sketch sits below 64em. Four layouts are under
-           review (stack, scrim, viewfinder, rail); the "Mobile layout" button
-           cycles them. Once one is chosen, keep only its CSS. -->
-      <div id="home" class="heroes" data-layout="stack">
+      <!-- data-layout: how the sketch sits below 64em. D · Side rail is the
+           chosen layout; stack, scrim and viewfinder are kept in the CSS and
+           in js/hero.js but switched off. To try another, change LAYOUT at the
+           top of js/hero.js (or set LAYOUT_REVIEW there to bring back the
+           "Mobile layout" button and ?layout=). js/hero.js sets this
+           attribute on load, so it stays in step with LAYOUT. -->
+      <div id="home" class="heroes" data-layout="rail">
 
         <!-- Concept 1 · Erection Sequence: a scaffold drawing goes up lift by lift over the site photo -->
         <section class="hero hero--erect" data-hero="erect" data-hero-name="Erection Sequence" aria-labelledby="erect-title">
@@ -1048,8 +1051,21 @@
         <p class="also also--center"><mark class="placeholder">Placeholder: customer reviews to be added here</mark></p>
       </section>
 
-      <!-- Blog -->
-      <section class="section blog" id="blog" aria-labelledby="blog-title">
+      <!-- Blog: the site-log index.
+           Every row is written here rather than rendered by JavaScript, so the
+           list reads, links and is crawlable with JavaScript off: each title is
+           a plain link to its article in blog.html. js/main.js then adds the
+           category filters (built from these rows), the floating preview on
+           mouse devices, and turns each row into a disclosure button on touch.
+
+           To add an article: copy one <li>, set data-cat (the slug used by the
+           filters and ?category=) and data-img (the preview photo), give the
+           panel a unique id, and write the row's category, title link, date,
+           read time, thumbnail and excerpt. The filter buttons and their counts
+           follow automatically. Read times are the article's word count at 200
+           words a minute, rounded up. Publication dates are the date the
+           articles went up with the site and need confirming with D&J. -->
+      <section class="section log" id="blog" aria-labelledby="blog-title">
         <div class="section__head section__head--portfolio">
           <h2 class="section__title section__title--left" id="blog-title">From the Blog</h2>
           <a class="explore-btn" href="blog.html">
@@ -1059,52 +1075,69 @@
         </div>
         <p class="section__lead">Plain-English guides to licences, inspections, quotes and temporary roofs, for anyone planning a job that needs a scaffold.</p>
 
-        <div class="blog__grid">
-          <article class="post post--featured">
-            <div class="post__media">
-              <img src="assets/images/dj/job-student-flats-bristol.jpg" alt="" width="640" height="640" loading="lazy">
-            </div>
-            <div class="post__body">
-              <p class="post__meta"><span class="post__tag">Licences</span></p>
-              <h3 class="post__title"><a href="blog.html#scaffold-licence">Do You Need a Licence for Scaffolding on the Pavement?</a></h3>
-              <p class="post__excerpt">A scaffold on or next to a public road or pavement needs a licence from the council. How it works in Bristol, what it costs and how long to allow.</p>
-              <span class="post__read" aria-hidden="true">Read Article <span class="post__read-icon"></span></span>
-            </div>
-          </article>
+        <!-- Filled and shown by js/main.js, so there are no dead buttons without it. -->
+        <div class="log__filters" role="group" aria-label="Filter articles by category" hidden></div>
+        <p class="sr-only log__status" role="status" aria-live="polite"></p>
 
-          <div class="blog__side">
-            <article class="post post--compact">
-              <div class="post__media">
-                <img src="assets/images/dj/job-boscombe-down.jpg" alt="" width="640" height="640" loading="lazy">
+        <ul class="log__list">
+          <li class="log-row" data-cat="licences" data-img="assets/images/dj/job-student-flats-bristol.jpg">
+            <p class="log-row__cat">Licences</p>
+            <h3 class="log-row__title"><a href="blog.html#scaffold-licence">Do You Need a Licence for Scaffolding on the Pavement?</a></h3>
+            <p class="log-row__meta"><time datetime="2026-11-07">7 Nov 2026</time><span class="log-row__sep" aria-hidden="true"></span>2 min read</p>
+            <span class="log-row__cue" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+            <div class="log-row__panel" id="log-panel-licence" hidden>
+              <div class="log-row__panel-inner">
+                <img class="log-row__thumb" src="assets/images/dj/job-student-flats-bristol.jpg" alt="" width="640" height="640" loading="lazy" decoding="async">
+                <p class="log-row__excerpt">A scaffold on or next to a public road or pavement needs a licence from the council. How it works in Bristol, what it costs and how long to allow.</p>
+                <a class="log-row__read" href="blog.html#scaffold-licence">Read article <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
               </div>
-              <div class="post__body">
-                <p class="post__meta"><span class="post__tag">Safety</span></p>
-                <h3 class="post__title"><a href="blog.html#scaffold-inspections">How Often Does a Scaffold Need Inspecting?</a></h3>
-                <p class="post__excerpt">Before first use, at least every 7 days after that, and again after high winds.</p>
+            </div>
+          </li>
+
+          <li class="log-row" data-cat="safety" data-img="assets/images/dj/job-boscombe-down.jpg">
+            <p class="log-row__cat">Safety</p>
+            <h3 class="log-row__title"><a href="blog.html#scaffold-inspections">How Often Does a Scaffold Need Inspecting?</a></h3>
+            <p class="log-row__meta"><time datetime="2026-11-07">7 Nov 2026</time><span class="log-row__sep" aria-hidden="true"></span>2 min read</p>
+            <span class="log-row__cue" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+            <div class="log-row__panel" id="log-panel-inspections" hidden>
+              <div class="log-row__panel-inner">
+                <img class="log-row__thumb" src="assets/images/dj/job-boscombe-down.jpg" alt="" width="640" height="640" loading="lazy" decoding="async">
+                <p class="log-row__excerpt">Before first use, at least every 7 days after that, and again after high winds.</p>
+                <a class="log-row__read" href="blog.html#scaffold-inspections">Read article <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
               </div>
-            </article>
-            <article class="post post--compact">
-              <div class="post__media">
-                <img src="assets/images/dj/job-merchant-house.jpg" alt="" width="640" height="640" loading="lazy">
+            </div>
+          </li>
+
+          <li class="log-row" data-cat="quotes" data-img="assets/images/dj/job-merchant-house.jpg">
+            <p class="log-row__cat">Quotes</p>
+            <h3 class="log-row__title"><a href="blog.html#accurate-quote">What to Tell a Scaffolder to Get an Accurate Quote</a></h3>
+            <p class="log-row__meta"><time datetime="2026-11-07">7 Nov 2026</time><span class="log-row__sep" aria-hidden="true"></span>2 min read</p>
+            <span class="log-row__cue" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+            <div class="log-row__panel" id="log-panel-quote" hidden>
+              <div class="log-row__panel-inner">
+                <img class="log-row__thumb" src="assets/images/dj/job-merchant-house.jpg" alt="" width="640" height="640" loading="lazy" decoding="async">
+                <p class="log-row__excerpt">The details that help get a job priced properly the first time.</p>
+                <a class="log-row__read" href="blog.html#accurate-quote">Read article <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
               </div>
-              <div class="post__body">
-                <p class="post__meta"><span class="post__tag">Quotes</span></p>
-                <h3 class="post__title"><a href="blog.html#accurate-quote">What to Tell a Scaffolder to Get an Accurate Quote</a></h3>
-                <p class="post__excerpt">The details that help get a job priced properly the first time.</p>
+            </div>
+          </li>
+
+          <li class="log-row" data-cat="temporary-roofs" data-img="assets/images/dj/job-temporary-roof-sheeted.jpg">
+            <p class="log-row__cat">Temporary Roofs</p>
+            <h3 class="log-row__title"><a href="blog.html#temporary-roofs">Temporary Roofs: When Does a Job Need One?</a></h3>
+            <p class="log-row__meta"><time datetime="2026-11-07">7 Nov 2026</time><span class="log-row__sep" aria-hidden="true"></span>1 min read</p>
+            <span class="log-row__cue" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+            <div class="log-row__panel" id="log-panel-roofs" hidden>
+              <div class="log-row__panel-inner">
+                <img class="log-row__thumb" src="assets/images/dj/job-temporary-roof-sheeted.jpg" alt="" width="640" height="640" loading="lazy" decoding="async">
+                <p class="log-row__excerpt">When they’re worth it, and why they need planning early.</p>
+                <a class="log-row__read" href="blog.html#temporary-roofs">Read article <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
               </div>
-            </article>
-            <article class="post post--compact">
-              <div class="post__media">
-                <img src="assets/images/dj/job-temporary-roof-sheeted.jpg" alt="" width="640" height="640" loading="lazy">
-              </div>
-              <div class="post__body">
-                <p class="post__meta"><span class="post__tag">Temporary Roofs</span></p>
-                <h3 class="post__title"><a href="blog.html#temporary-roofs">Temporary Roofs: When Does a Job Need One?</a></h3>
-                <p class="post__excerpt">When they’re worth it, and why they need planning early.</p>
-              </div>
-            </article>
-          </div>
-        </div>
+            </div>
+          </li>
+        </ul>
+
+        <p class="log__empty" hidden>No articles in that category yet.</p>
       </section>
 
       <!-- FAQ -->
@@ -1270,7 +1303,7 @@
   </div>
   <p class="sr-only" id="hero-switch-status" role="status" aria-live="polite"></p>
 
-  <script src="js/main.js?v=2026-11-11.1" defer></script>
-  <script src="js/hero.js?v=2026-11-11.1" defer></script>
+  <script src="js/main.js?v=2026-11-11.5" defer></script>
+  <script src="js/hero.js?v=2026-11-11.5" defer></script>
 </body>
 </html>
