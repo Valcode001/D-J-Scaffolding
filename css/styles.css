@@ -132,11 +132,12 @@
   :root { --vu: 1svh; }
 }
 
-/* Phones: the panels (hero, stats, Who We Are, What We Do, Products, Our
-   Work) run edge to edge instead of sitting 12px in from each side. --edge
-   is that inset everywhere, so zeroing it also lets the pinned scenes use
-   the full screen height. Text inside the panels keeps its own padding.
-   Tablets and up keep the inset. */
+/* Phones: the panels (hero, Who We Are, What We Do, Products, Our Work) run
+   edge to edge instead of sitting 12px in from each side. --edge is that
+   inset everywhere, so zeroing it also lets the pinned scenes use the full
+   screen height. Text inside the panels keeps its own padding. Their corners
+   are squared in the "< 48em" block further down, after the rules that set
+   them. Tablets and up keep the inset and the corners. */
 @media (max-width: 47.99em) {
   :root { --edge: 0px; }
 }
@@ -4508,6 +4509,17 @@ select.field__input {
   .flow li + li { border-left: 0; border-top: 1px solid var(--flow-rule); }
 
   .build__steps { grid-template-columns: minmax(0, 1fr); }
+
+  /* The panels that run the full width of the screen here (--edge: 0px,
+     near the top of this file) lose their rounded corners: a corner that
+     meets the screen edge only shows slivers of page behind it. Boxes that
+     still sit inside the gutter (bento tiles, product and cert cards, the
+     ordering steps, form fields) keep theirs. */
+  :is(.hero--erect, .hero--signal, .climb__stage),
+  .about,
+  .build__scene,
+  .kit,
+  .stack__scene { border-radius: 0; }
 }
 
 /* ==========================================================================

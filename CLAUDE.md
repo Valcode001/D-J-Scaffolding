@@ -66,7 +66,10 @@ it still falls back to the plain, fully drawn scaffold. "Our Work" (the 3D card
 stack) stays desktop-only — below 64em it is a swipeable row of job cards.
 
 Below 48em the panels run edge to edge: `--edge` (the side inset of the hero,
-stats, Who We Are, What We Do, Products and Our Work panels) is `0px` there.
+Who We Are, What We Do, Products and Our Work panels) is `0px` there, and
+those same panels lose their rounded corners (end of the "< 48em" block in
+`css/styles.css`). Boxes that still sit inside the gutter keep their corners.
+A new full-width panel needs adding to that `border-radius: 0` list.
 
 ## Reduced motion means gentle motion, not none (2026-11-11)
 
