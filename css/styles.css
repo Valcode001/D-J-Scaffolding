@@ -4200,7 +4200,7 @@ select.field__input {
 
 /* ---------- Footer ---------- */
 .site-footer {
-  background: var(--c-footer-tint) url("../assets/images/photos/scaffold-boards-from-below.jpg") center / cover no-repeat;
+  background: var(--c-footer-tint) url("../assets/images/photos/scaffold-lifts-blue-sky.jpg") 70% 50% / cover no-repeat;
   background-blend-mode: multiply;
   color: var(--c-white);
 }
