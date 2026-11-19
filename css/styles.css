@@ -1,5 +1,5 @@
 /* ==========================================================================
-   D&J Scaffolding (D.J. Scaffolding Limited, Bristol)
+   Northbrace Scaffolding (demo brand)
    --------------------------------------------------------------------------
    Sizing is driven by a small token set (below): a rem-based type scale with
    clamp() for fluid headings, an 8px-based spacing scale, content-width
@@ -12,7 +12,7 @@
    ========================================================================== */
 
 :root {
-  /* ---- Theme tokens (D&J: black, white and the logo's yellow #f1ce01) ----
+  /* ---- Theme tokens (black, white and the logo's yellow #f1ce01) ----
      Yellow is light, so anything filled with it takes black text, and on
      light surfaces links and highlights use the darker --c-accent-ink. */
   --c-primary: #000;           /* pills, tabs, buttons, headings on light */
@@ -224,8 +224,8 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   background: var(--c-bg);
 }
 
-/* Logo lockup: D&J's square mark plus the name set in the display serif,
-   which sits close to the serif in their mark. */
+/* Logo lockup: the square "N" mark plus the name set in the display serif,
+   the same face the mark is drawn in. */
 .logo { gap: var(--space-3); color: var(--c-ink); }
 .logo img { width: 44px; height: 44px; border-radius: 10px; filter: var(--logo-filter); transition: opacity var(--hover-duration); }
 .logo__name { font-family: var(--f-display); font-weight: 700; font-size: 1.375rem; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; transition: opacity var(--hover-duration); }
@@ -308,7 +308,7 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 .pill--accent:hover { background: var(--c-cta-hover); }
 
 /* Nav pills share one width, sized to the longest label ("Get a Quote").
-   D&J's wider logo leaves too little room for six at 7.5rem below ~1100px,
+   The logo leaves too little room for six at 7.5rem below ~1100px,
    so they tighten there. */
 .site-nav .pill {
   min-width: 7.5rem;
@@ -949,7 +949,7 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   .signal__mega {
     background:
       linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)),
-      url("../assets/images/dj/hero-1600.jpg") 50% 42% / cover;
+      url("../assets/images/photos/hero-scaffold-frame-dusk-1600.jpg") 50% 42% / cover;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -960,7 +960,7 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
     .signal__mega {
       background:
         linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)),
-        url("../assets/images/dj/hero-mobile.jpg") 50% 40% / cover;
+        url("../assets/images/photos/hero-scaffold-frame-dusk-mobile.jpg") 50% 40% / cover;
       -webkit-background-clip: text;
       background-clip: text;
     }
@@ -1690,8 +1690,8 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
 .mosaic__tile--light { background: var(--c-accent); color: var(--c-ink); }
 .mosaic__tile--dark { background: var(--c-dark); color: var(--c-white); }
 
-/* The D&J mark is a black-backed image, so the tile matches it and the
-   letters sit straight on the tile. */
+/* The logo mark is a black-backed image, so the tile matches it and the
+   letter sits straight on the tile. */
 .mosaic__tile--mark {
   align-items: center;
   justify-content: center;
@@ -1888,7 +1888,7 @@ h1, h2, h3, h4 { overflow-wrap: break-word; }
   line-height: var(--lh-snug);
 }
 
-/* ---------- Why D&J: bento grid ----------
+/* ---------- Why choose us: bento grid ----------
    Photos and solid tiles in the same colours as the "Who We Are" mosaic. The
    grid stays at --container width so the 640px job photos keep their sharpness. */
 .why__head {
@@ -4200,7 +4200,7 @@ select.field__input {
 
 /* ---------- Footer ---------- */
 .site-footer {
-  background: var(--c-footer-tint) url("../assets/images/dj/job-park-row.jpg") center / cover no-repeat;
+  background: var(--c-footer-tint) url("../assets/images/photos/scaffold-boards-from-below.jpg") center / cover no-repeat;
   background-blend-mode: multiply;
   color: var(--c-white);
 }
@@ -4421,7 +4421,7 @@ select.field__input {
 
   .project:last-child:nth-child(odd) .project__media { aspect-ratio: 2 / 1; }
 
-  /* Why D&J: six columns, with the big tiles across the full width. */
+  /* Why choose us: six columns, with the big tiles across the full width. */
   .why__head { grid-template-columns: minmax(0, 1fr); }
   .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .bento__tile--quality { grid-column: 1 / -1; grid-row: auto; min-height: clamp(20rem, 50vw, 28rem); }
@@ -4541,7 +4541,7 @@ select.field__input {
 
   .project:last-child:nth-child(odd) { grid-column: auto; }
 
-  /* Why D&J: the two big facts share a row, everything else is full width. */
+  /* Why choose us: the two big facts share a row, everything else is full width. */
   .bento { grid-auto-rows: minmax(11rem, auto); }
   .bento__tile--accredited,
   .bento__tile--area { grid-column: 1 / -1; grid-row: auto; }
@@ -4887,9 +4887,8 @@ select.field__input {
   }
 }
 
-/* ---------- D&J: customers ---------- */
-/* Names from the "Some of our customers" logo wall on djscaffold.co.uk,
-   set as text rather than third-party logos. */
+/* ---------- Customers ---------- */
+/* Client types set as text chips rather than third-party logos. */
 .clients__list {
   justify-content: center;
   max-width: 62rem;
@@ -4898,8 +4897,8 @@ select.field__input {
 
 .clients__list li { padding: var(--space-2) var(--space-4); font-size: var(--fs-sm); }
 
-/* ---------- D&J: draft markers ---------- */
-/* Marks content still to be confirmed with D&J. Remove before launch. */
+/* ---------- Draft markers ---------- */
+/* Marks placeholder content still to be filled in for a real client. */
 .placeholder {
   display: inline-block;
   padding: 0.15em 0.6em;

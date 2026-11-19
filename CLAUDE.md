@@ -1,17 +1,63 @@
-# D&J Scaffolding landing page
+# Northbrace Scaffolding — demo landing page
 
 Static site: `index.html`, `blog.html`, `css/styles.css`, `js/main.js`, `js/hero.js`. No build step.
 
-## Hero under review (2026-11-07)
+An unbranded demo for showing to scaffolding prospects. **Northbrace Scaffolding
+is a made-up brand.** Every name, address, number and figure on the page is a
+placeholder (listed below). Nothing here belongs to a real business.
+
+## Demo brand and placeholders (2026-11-18)
+
+- **Brand:** Northbrace Scaffolding (header shows "Northbrace"; legal line
+  "Northbrace Scaffolding Ltd"). Checked by web search on 2026-11-18: no
+  construction, scaffolding or equipment firm found trading under the name.
+  Not a trademark or Companies House check.
+- **Logo:** `assets/images/brand/northbrace-mark.png` (320px), a Playfair
+  Display Bold "N" on black, stems white, diagonal in the brand yellow
+  `#f1ce01` (the brace). Favicon and Apple touch icon are the same mark at
+  64px and 180px. Drawn from the font, no icon from any real brand.
+- **Location:** Leeds, covering Yorkshire and the North. Town names in the
+  copy (Leeds, Bradford, Wakefield, York, Harrogate, Hull) are real places;
+  the jobs are fictional.
+- **Phones** use Ofcom's ranges reserved for drama, so they can never reach a
+  real line: 0113 496 0000, 0113 496 0710, 07700 900123, 07700 900456, and
+  07700 900000 as the form placeholder.
+- **Emails:** hello@ / quotes@northbracescaffolding.com. The domain was
+  unregistered on 2026-11-18 (the short northbrace.com is someone else's).
+- **Address:** Unit 4, Ledger Way, Leeds LS0 0NB. There is no LS0 district
+  and no Ledger Way in Leeds.
+- **Company no.** 00000000, **VAT** GB 000 0000 00.
+- **Figures:** founded 2010, "15+ years", limited company since 2012.
+- **Accreditations** are generic wording ("Accredited safety scheme", "Trade
+  body member", "Carded scaffolders"), not named schemes. Customers are client
+  types, not company names. Reviews are still a visible placeholder.
+- The quote form sends nothing and says it's a demo (`js/main.js`, the form
+  submit handler). `noindex` stays in both pages and in `vercel.json`.
+
+To turn this into a real client's site: swap the brand, the mark and icons,
+every contact detail above, the figures and the job captions, then name their
+real accreditations and wire the form to an inbox.
+
+## Images
+
+All photos are from Pexels (free for commercial use, no attribution needed),
+cropped to the slots' original sizes: hero 2880x1234, 1600x686 and 1200x1500
+(mobile), everything else 640x640. Sources, with the Pexels photo IDs, are in
+`IMAGE-CREDITS.md`. Every image was checked at full size for logos, readable
+signage and identifiable faces; several were cropped to keep a scaffolding
+firm's banner or a number plate out of frame. Don't recrop them wider without
+checking again.
+
+## Hero under review
 
 `index.html` carries three hero concepts (Erection Sequence, The Climb, Steel &
 Signal); a floating switcher cycles them (`?hero=erect|climb|signal`, also
-remembered in localStorage). `js/hero.js` runs them. Once the client picks one,
-delete the other two sections and their blocks in `css/styles.css` and
+remembered in localStorage as `demo-hero`). `js/hero.js` runs them. Once one is
+picked, delete the other two sections and their blocks in `css/styles.css` and
 `js/hero.js`. Big Shoulders Display is loaded only for Steel & Signal; drop it
 from the fonts link if that concept goes.
 
-## Mobile hero layout: D · Side rail chosen (2026-11-11)
+## Mobile hero layout: D · Side rail
 
 Below 64em (1024px) each concept's sketch (`.hero__sketch`) sits in one of four
 layouts, set by `data-layout` on `.heroes`: `stack` (A, text then sketch),
@@ -20,28 +66,27 @@ the text) and `rail` (D, narrow strip on the right). In every layout the sketch
 stays visible and takes touch (drag across it; tap Erection Sequence to
 rebuild). Desktop is unchanged.
 
-**D · Side rail is the chosen layout.** The client picked it on 2026-11-11, but
-asked for the other three to be kept, so nothing has been deleted: all four
-still have their CSS block, their `LAYOUTS` entry and their entries in both
-`VIEWS` tables. Two constants at the top of `js/hero.js` decide what is live:
+**D · Side rail is the live layout**; the other three are kept: all four have
+their CSS block, their `LAYOUTS` entry and their entries in both `VIEWS` tables.
+Two constants at the top of `js/hero.js` decide what is live:
 
 - `LAYOUT = 'rail'` — the active layout. Change this one word to try another.
 - `LAYOUT_REVIEW = false` — `true` brings back the review controls: the
   "Mobile layout" button in the `.review-dock`, `?layout=` and the remembered
-  choice in localStorage (`dj-hero-layout`).
+  choice in localStorage (`demo-hero-layout`).
 
 While `LAYOUT_REVIEW` is false, `?layout=` and any stored value are ignored and
 the layout button stays hidden, so the page always opens in `LAYOUT`.
 `data-layout` in `index.html` is set to match; `js/hero.js` rewrites it on load.
 
-Once the client is done with the other three, in the "Hero: below 64em" block of
-`css/styles.css` keep the shared rules and the `rail` block, delete the other
-three, and fold its `[data-layout]` selectors into plain ones; in `js/hero.js`
-keep only its entries in the two `VIEWS` tables and remove `LAYOUTS`, `LAYOUT`
-and `LAYOUT_REVIEW`. When the hero concept is chosen too, delete the
-`.review-dock` (markup, CSS, and the switcher block in `js/hero.js`).
+To settle on one: in the "Hero: below 64em" block of `css/styles.css` keep the
+shared rules and that layout's block, delete the other three, and fold its
+`[data-layout]` selectors into plain ones; in `js/hero.js` keep only its entries
+in the two `VIEWS` tables and remove `LAYOUTS`, `LAYOUT` and `LAYOUT_REVIEW`.
+When the hero concept is settled too, delete the `.review-dock` (markup, CSS,
+and the switcher block in `js/hero.js`).
 
-## Motion on touch screens (2026-11-11)
+## Motion on touch screens
 
 Mobile runs the same scroll-triggered and autoplay motion as desktop. Only
 hover motion is dropped, because a touch screen latches `:hover` on whatever
@@ -71,13 +116,11 @@ those same panels lose their rounded corners (end of the "< 48em" block in
 `css/styles.css`). Boxes that still sit inside the gutter keep their corners.
 A new full-width panel needs adding to that `border-radius: 0` list.
 
-## Reduced motion means gentle motion, not none (2026-11-11)
+## Reduced motion means gentle motion, not none
 
-The client's own test phone (Android 10, Chrome) reports
-`prefers-reduced-motion: reduce`, and many Android phones switch it on with
-Battery Saver. When the site stopped *all* motion for it, the client saw a
-dead page and reported "animations don't work on mobile". The client then
-chose this policy for visitors with the setting on:
+Many Android phones report `prefers-reduced-motion: reduce` (Battery Saver
+switches it on), and stopping *all* motion for them made the page look dead.
+So for visitors with the setting on:
 
 - **Plays:** the hero intros (headline rise, the Erection Sequence drawing and
   its lift count, the Steel & Signal word sweep), scroll reveals as plain fades
@@ -97,10 +140,7 @@ duration: elements with no transition of their own default to
 `transition-property: all`, so a 0.01ms duration made every property lag one
 frame and broke `fits()`.
 
-To see the full-motion version on that phone, turn off Accessibility → Remove
-animations (and Battery Saver).
-
-## Blog: the site-log index (2026-11-11)
+## Blog: the site-log index
 
 `#blog` in `index.html` is an editorial list, one row per article. The rows are
 written in the HTML, not rendered by JavaScript, so the list reads and links
@@ -124,38 +164,12 @@ To add an article, copy one `<li class="log-row">` and set `data-cat`,
 `data-img`, a unique panel `id`, and the row's own text. Read times are the
 article's word count at 200 words a minute, rounded up.
 
+The four articles are general UK guidance (Highways Act s.169, the Work at
+Height Regulations 2005 and HSE's scaffolding pages), with no council-specific
+fees. Their dates (7 Nov 2026) are placeholders.
+
 `.post__meta` / `.post__tag` are still used by `blog.html`; the rest of the old
 `.post` card CSS went with the card grid this replaced.
-
-Duplicated from the FirstFix landing page (`StudioProjects\firstfix-landing`) on
-2026-11-07 and re-skinned for D.J. Scaffolding Limited, Bristol (company no.
-04427074). This is not D&J Scaffolding S.E. Ltd (Kent, no. 17566764), an
-unrelated company.
-
-## Content sources
-
-- Copy, contacts, customers and accreditations come from the client's current
-  site, djscaffold.co.uk. The full extract is in
-  `StudioProjects\djscaffold-co-uk-extract.md`.
-- Company number, registered office and incorporation date come from Companies House.
-- All photos in `assets/images/dj/` are the client's own, from their site's
-  gallery. Most carry their "djscaffold.co.uk" watermark. The logo mark is
-  cropped from their `Logo.jpg`. Permission to reuse them hasn't been confirmed.
-- The temporary-roof and hoarded-walkway services, job captions and locations
-  are inferred from gallery album names and photos, not stated by the client.
-- Accreditations (CHAS, SafeContractor, Scaffolding Association, CISRS, CITB,
-  CSCS) are shown only as logos on their site. They haven't been verified.
-- Products (`#products`): only Tube & Fittings comes from their site (the
-  coupler spec pages and the "Traditional systems" / "Scaffold tubes"
-  sidebar). The other 25 items fill out a typical scaffolder's range and need
-  D&J to confirm what they supply, hire or only erect. The product drawings
-  are SVG placeholders for real photos.
-- Brand colours are the logo's black, white and yellow (#f1ce01). Their site
-  banners and lorries use red and white instead.
-- Blog (`#blog`, `blog.html`): the four articles are researched from HSE,
-  legislation.gov.uk and Bristol City Council, each citing its sources. The
-  publication dates shown in the index (all 7 Nov 2026, the date they went up
-  with the site) are not from D&J and need confirming.
 
 ## Tool calls
 
@@ -164,12 +178,11 @@ question, and narrow further before retrying a call that came back truncated.
 
 ### `mcp__claude_ai_Figma__get_design_context`
 
-The largest context consumer in this project's history. Before calling it:
+Before calling it:
 
 - Scope to the smallest node covering what you are implementing. Call
   `get_metadata` first to get the child node id and pass that — never a whole
-  page or top-level frame. Requesting the full page frame here returned a
-  response that exceeded the 25,000-token tool limit and was truncated.
+  page or top-level frame; a full page frame overflows the 25,000-token limit.
 - Leave `forceCode` unset. It overrides the server's own size guard and forces
   a full code dump on nodes that would otherwise return metadata only.
 - Pass `excludeScreenshot: true` on repeat calls for a node whose render you

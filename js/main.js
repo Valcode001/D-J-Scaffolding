@@ -650,11 +650,11 @@
       }
     });
 
-    // The banner, tied to the scaffold the way D&J hang theirs on site.
+    // The banner, tied to the scaffold the way scaffolders hang theirs on site.
     const banner = make('g', { class: 'sc-banner' });
     make('rect', { x: 330, y: level(3) + 8, width: 340, height: 92, rx: 4 }, banner);
-    make('text', { class: 'sc-banner__brand', x: 500, y: level(3) + 58 }, banner).textContent = 'D&J';
-    make('text', { class: 'sc-banner__area', x: 500, y: level(3) + 84 }, banner).textContent = 'SCAFFOLDING · BRISTOL';
+    make('text', { class: 'sc-banner__brand', x: 500, y: level(3) + 58 }, banner).textContent = 'Northbrace';
+    make('text', { class: 'sc-banner__area', x: 500, y: level(3) + 84 }, banner).textContent = 'SCAFFOLDING · LEEDS';
     unroll(3, banner);
 
     // Parts within a stage start one after another and overlap as they draw.
@@ -911,9 +911,10 @@
       return;
     }
 
-    // No backend in this prototype: connect this to D&J's inbox or a form service.
-    showStatus('Thanks! We’ll get back to you with a price.', false);
-    form.reset();
+    // Demo only: nothing is sent, so say so and keep what they typed.
+    // For a real client, connect this to their inbox or a form service and
+    // restore the thank-you message and form.reset().
+    showStatus('This is a demo site, so nothing was sent. Everything you typed is still in the form.', false);
   });
 
   form.addEventListener('input', (event) => {

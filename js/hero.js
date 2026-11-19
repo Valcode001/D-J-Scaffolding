@@ -725,8 +725,8 @@
     get() { try { return localStorage.getItem(key); } catch { return null; } },
     set(value) { try { localStorage.setItem(key, value); } catch { /* storage blocked */ } },
   });
-  const storeHero = stored('dj-hero');
-  const storeLayout = stored('dj-hero-layout');
+  const storeHero = stored('demo-hero');
+  const storeLayout = stored('demo-hero-layout');
   const params = new URLSearchParams(window.location.search);
 
   const setParam = (key, value) => {
