@@ -10,3 +10,4 @@ desktop.ini
 
 # Local tooling
 .claude/
+node_modules/

@@ -132,6 +132,30 @@ Duplicated from the FirstFix landing page (`StudioProjects\firstfix-landing`) on
 04427074). This is not D&J Scaffolding S.E. Ltd (Kent, no. 17566764), an
 unrelated company.
 
+## Pitch preview on Vercel (2026-11-11)
+
+The site is hosted on Vercel as an unsolicited pitch to D&J, using their
+photos, logo and copy without their go-ahead. Until they agree to it, it stays
+out of search engines and must not take real enquiries:
+
+- `<meta name="robots" content="noindex, nofollow">` in `index.html` and
+  `blog.html`, and an `X-Robots-Tag` header on every path in `vercel.json`
+  (that also covers the images).
+- The quote form says it's a preview and points to D&J's phone and email,
+  and doesn't clear what was typed (`js/main.js`, the form submit handler).
+
+At launch, remove all three and wire the form to a real inbox or form service.
+Leaving the noindex in would keep the live site out of Google.
+
+## Vercel Web Analytics (2026-11-23)
+
+Enabled in the Vercel dashboard. Each page loads it with two tags at the end
+of `<head>` (the `window.va` queue and `/_vercel/insights/script.js`), which is
+what `@vercel/analytics`'s `inject()` does. There's no build step, so the npm
+package can't be imported in the browser: a new HTML page needs the same two
+tags copied in. The script only exists on Vercel deployments, so locally it
+404s and nothing is counted. Noindex doesn't affect it.
+
 ## Content sources
 
 - Copy, contacts, customers and accreditations come from the client's current

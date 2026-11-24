@@ -911,9 +911,10 @@
       return;
     }
 
-    // No backend in this prototype: connect this to D&J's inbox or a form service.
-    showStatus('Thanks! We’ll get back to you with a price.', false);
-    form.reset();
+    // Preview only: nothing is sent, so say so and keep what they typed.
+    // At launch, connect this to D&J's inbox or a form service and restore
+    // the thank-you message and form.reset().
+    showStatus('This is a preview of the new site, so the form doesn’t send yet. For a quote, call 01275 839764 or email jamie@djscaffold.co.uk.', false);
   });
 
   form.addEventListener('input', (event) => {
